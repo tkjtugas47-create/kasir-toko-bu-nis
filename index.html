@@ -136,12 +136,22 @@
           </div>
         </div>
 
-        <!-- Status Koneksi & Pengaturan Notif HP -->
+        <!-- Status Koneksi, Buku Nomor & Pengaturan Notif HP -->
         <div class="flex items-center gap-1.5 shrink-0">
           <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600">
             <span id="conn-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span id="conn-text">Live</span>
           </div>
+          <button
+            type="button"
+            onclick="openCustomerBookModal(null)"
+            title="Buku Pelanggan Pulsa & Token PLN"
+            class="text-xs font-semibold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded-lg border border-blue-200 transition flex items-center gap-1"
+          >
+            <span>📖</span>
+            <span class="hidden sm:inline">Buku Nomor</span>
+            <span id="header-customer-count" class="text-[10px] font-extrabold bg-blue-600 text-white px-1.5 py-0.2 rounded-full">0</span>
+          </button>
           <button
             type="button"
             onclick="openTelegramModal()"
@@ -287,23 +297,37 @@
           </button>
         </div>
 
-        <!-- TABEL KHUSUS INPUT NO. METERAN / NO. HP (MUNCUL OTOMATIS JIKA ADA ITEM DIGITAL) -->
+        <!-- TABEL KHUSUS INPUT NO. METERAN / NO. HP & NAMA PELANGGAN -->
         <div id="digital-target-table-box" class="hidden bg-blue-50/90 border-b-2 border-blue-200 p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-blue-900 uppercase tracking-wide flex items-center gap-1.5">
-              <span>⚡ Tabel Tujuan Token / Pulsa (Wajib Diisi)</span>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-extrabold text-blue-900 uppercase tracking-wide flex items-center gap-1">
+              <span>⚡ Tujuan Token / Pulsa</span>
             </span>
+            <button
+              type="button"
+              onclick="openCustomerBookModal(null)"
+              class="text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg shadow-2xs transition flex items-center gap-1"
+            >
+              <span>📖 Pilih Pelanggan Lama (<span id="digital-box-cust-count">0</span>)</span>
+            </button>
           </div>
+
           <div class="bg-white rounded-xl border border-blue-200 overflow-hidden shadow-2xs">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-blue-100/70 text-[11px] font-bold text-blue-950 border-b border-blue-200">
-                  <th class="py-2 px-3">Produk</th>
-                  <th class="py-2 px-3">No. Meter PLN / No. HP</th>
+                  <th class="py-2 px-2.5 w-1/3">Produk</th>
+                  <th class="py-2 px-2.5">Nama & No. Meter / HP</th>
                 </tr>
               </thead>
               <tbody id="digital-target-tbody" class="divide-y divide-slate-200"></tbody>
             </table>
+          </div>
+
+          <!-- Tombol Cepat Pelanggan Langganan -->
+          <div id="quick-frequent-customers-box" class="hidden space-y-1">
+            <div class="text-[10px] font-bold text-blue-800 uppercase tracking-wider">⚡ Klik Cepat Pelanggan Langganan:</div>
+            <div id="quick-frequent-customers-list" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
           </div>
         </div>
 
@@ -317,7 +341,7 @@
             <span id="cart-total-amount" class="text-2xl font-extrabold text-slate-900">Rp 0</span>
           </div>
 
-          <!-- 3 Pilihan Metode Pembayaran: Tunai, QRIS, Kasbon -->
+          <!-- 3 Pilihan Metode Pembayaran -->
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Metode Pembayaran</label>
             <div class="grid grid-cols-3 gap-2">
@@ -730,23 +754,42 @@
 
         <div id="gemini-key-box" class="hidden p-4 bg-blue-50/70 border-b border-blue-200 space-y-2.5">
           <p class="text-xs text-slate-700 leading-relaxed">
-            Masukkan <strong>Gemini API Key</strong> gratis dari <strong>aistudio.google.com</strong> agar AI bisa diajak ngobrol bebas layaknya manusia dan menganalisis seluruh data tokomu. Sekali disimpan, otomatis tersinkron ke HP dan laptop!
+            Masukkan <strong>Gemini API Key</strong> dari <strong>aistudio.google.com</strong> agar AI bisa diajak ngobrol bebas. Sekali disimpan, otomatis tersinkron ke HP dan laptop!
           </p>
-          <div class="flex gap-2">
+          <div class="flex flex-col sm:flex-row gap-2">
             <input
               type="password"
               id="gemini-api-key-input"
-              placeholder="Tempel AIzaSy... di sini"
-              class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Tempel API Key (AIzaSy... atau AQ.Ab8...) di sini"
+              class="flex-1 px-3 py-2 text-xs font-mono bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
-            <button
-              type="button"
-              onclick="saveGeminiApiKey()"
-              class="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-700 transition"
-            >
-              Simpan ke Cloud
-            </button>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                onclick="toggleApiKeyVisibility()"
+                class="px-2.5 py-2 bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-200 transition"
+                title="Tampilkan / Sembunyikan API Key"
+              >
+                👁️
+              </button>
+              <button
+                type="button"
+                id="btn-test-gemini"
+                onclick="testGeminiApiKey()"
+                class="px-3.5 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl hover:bg-emerald-700 transition"
+              >
+                ⚡ Tes Koneksi
+              </button>
+              <button
+                type="button"
+                onclick="saveGeminiApiKey()"
+                class="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-700 transition"
+              >
+                Simpan ke Cloud
+              </button>
+            </div>
           </div>
+          <div id="gemini-test-result" class="hidden text-xs p-2.5 rounded-xl border"></div>
         </div>
 
         <div id="ai-chat-messages" class="p-4 space-y-3.5 max-h-[400px] overflow-y-auto bg-slate-50/50"></div>
@@ -1116,6 +1159,70 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 7: BUKU PELANGGAN PULSA & PLN ==================== -->
+  <div id="customer-book-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden my-auto flex flex-col max-h-[90vh]">
+      <div class="px-4 py-3.5 bg-blue-600 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">📖 Buku Pelanggan Pulsa & Token PLN</h3>
+          <p class="text-[11px] text-blue-100">Urut otomatis dari pelanggan paling sering & baru isi ulang</p>
+        </div>
+        <button type="button" onclick="closeCustomerBookModal()" class="text-white/80 hover:text-white p-1 text-lg">✕</button>
+      </div>
+
+      <!-- Form Tambah Nomor Pelanggan Baru Secara Manual -->
+      <form onsubmit="saveManualDigitalCustomer(event)" class="p-3.5 bg-blue-50/70 border-b border-blue-100 space-y-2">
+        <div class="text-[11px] font-bold text-blue-900">+ Simpan Nomor Pelanggan Baru:</div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <input
+            type="text"
+            id="new-cust-name"
+            required
+            placeholder="Nama (mis: Bu RT)"
+            class="sm:col-span-5 px-3 py-2 text-xs font-semibold bg-white border border-blue-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <input
+            type="text"
+            id="new-cust-number"
+            required
+            placeholder="No. Meter PLN / No. HP"
+            class="sm:col-span-5 px-3 py-2 text-xs font-bold bg-white border border-blue-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <button
+            type="submit"
+            class="sm:col-span-2 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition"
+          >
+            Simpan
+          </button>
+        </div>
+      </form>
+
+      <!-- Pencarian Pelanggan -->
+      <div class="p-3 border-b border-slate-200 bg-white">
+        <input
+          type="text"
+          id="customer-book-search"
+          oninput="renderCustomerBookList()"
+          placeholder="Cari nama pelanggan atau nomor meter / HP..."
+          class="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
+        />
+      </div>
+
+      <!-- Daftar Pelanggan -->
+      <div id="customer-book-list" class="divide-y divide-slate-100 overflow-y-auto flex-1 max-h-[360px]"></div>
+
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button
+          type="button"
+          onclick="closeCustomerBookModal()"
+          class="px-4 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-xl transition"
+        >
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div
     id="toast-banner"
@@ -1136,6 +1243,8 @@
       SETTINGS: 'toko_bu_nis_settings_v3',
       TELEGRAM: 'toko_bu_nis_telegram_v3',
       GEMINI_KEY: 'toko_bu_nis_gemini_key_v3',
+      GEMINI_MODEL: 'toko_bu_nis_gemini_model_v3',
+      DIGITAL_CUSTOMERS: 'toko_bu_nis_digital_customers_v3',
     };
 
     const CATEGORIES = [
@@ -1183,6 +1292,7 @@
 
     let products = [];
     let history = [];
+    let digitalCustomers = [];
     let deletedOrderIds = new Set();
     let storeSettings = { ...DEFAULT_SETTINGS };
     let telegramConfig = {
@@ -1192,6 +1302,7 @@
       autoKasbonAlert: true,
     };
     let geminiApiKey = '';
+    let preferredGeminiModel = '';
     let cart = [];
     let selectedCategory = 'Semua';
     let paymentMethod = 'Tunai';
@@ -1199,6 +1310,7 @@
     let activeReceiptData = null;
     let confirmCallback = null;
     let toastTimer = null;
+    let activeDigitalCartIdForPicker = null;
 
     // State Sinkronisasi & Anti-Reset Keyboard
     let remoteOrdersMap = {};
@@ -1207,12 +1319,13 @@
     let lastPendingSignature = '';
     let snDrafts = {};
     let lastProductPushTime = 0;
+    let lastCustomerPushTime = 0;
 
     // Multi-turn Chat History untuk Gemini AI
     let aiChatHistory = [
       {
         role: 'ai',
-        text: 'Halo Dimas! Saya Asisten AI **TOKO BU NIS**. Saya memantau sisa stok, modal & laba bersih, daftar kasbon pelanggan, serta antrean token secara langsung—dan siap mengingatkan otomatis ke Telegram kamu. Ada yang mau dicek hari ini?',
+        text: 'Halo Dimas! Saya Asisten AI **TOKO BU NIS**. Saya memantau sisa stok, modal & laba bersih, daftar kasbon pelanggan, serta riwayat pelanggan pulsa/PLN secara langsung. Ada yang mau dicek hari ini?',
       },
     ];
 
@@ -1227,9 +1340,11 @@
       renderHistory();
       renderKasbonTab();
       renderAiTab();
+      updateDigitalCustomerBadges();
 
       await loadCloudConfigs();
       await syncProductsFromFirebase(true);
+      await syncDigitalCustomersFromFirebase(true);
       await syncAllFromFirebase();
       setInterval(syncAllFromFirebase, 2500);
     });
@@ -1256,6 +1371,14 @@
       }
 
       try {
+        const savedCust = localStorage.getItem(STORAGE_KEYS.DIGITAL_CUSTOMERS);
+        digitalCustomers = savedCust ? JSON.parse(savedCust) : [];
+        sortDigitalCustomers();
+      } catch (e) {
+        digitalCustomers = [];
+      }
+
+      try {
         const savedDeleted = localStorage.getItem(STORAGE_KEYS.DELETED_IDS);
         deletedOrderIds = new Set(savedDeleted ? JSON.parse(savedDeleted) : []);
       } catch (e) {
@@ -1274,7 +1397,8 @@
         if (savedTg) telegramConfig = { ...telegramConfig, ...JSON.parse(savedTg) };
       } catch (e) {}
 
-      geminiApiKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '';
+      geminiApiKey = (localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
+      preferredGeminiModel = (localStorage.getItem(STORAGE_KEYS.GEMINI_MODEL) || '').trim();
       updateGeminiStatusUI();
     }
 
@@ -1284,6 +1408,11 @@
 
     function saveHistoryToStorage() {
       localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+    }
+
+    function saveDigitalCustomersToStorage() {
+      localStorage.setItem(STORAGE_KEYS.DIGITAL_CUSTOMERS, JSON.stringify(digitalCustomers));
+      updateDigitalCustomerBadges();
     }
 
     function saveDeletedIdsToStorage() {
@@ -1325,6 +1454,10 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
+    }
+
+    function normalizeTargetNumber(raw) {
+      return String(raw || '').replace(/[\s\-]+/g, '').trim();
     }
 
     function playBeep() {
@@ -1387,6 +1520,313 @@
         default:
           return 'bg-slate-100 text-slate-700 border-slate-200';
       }
+    }
+
+    // ==================== BUKU PELANGGAN PULSA & PLN ====================
+    function sortDigitalCustomers() {
+      digitalCustomers.sort((a, b) => {
+        const diffCount = (Number(b.count) || 1) - (Number(a.count) || 1);
+        if (diffCount !== 0) return diffCount;
+        return new Date(b.lastUsed || 0) - new Date(a.lastUsed || 0);
+      });
+    }
+
+    function updateDigitalCustomerBadges() {
+      const count = digitalCustomers.length;
+      const headerBadge = document.getElementById('header-customer-count');
+      const boxBadge = document.getElementById('digital-box-cust-count');
+      if (headerBadge) headerBadge.textContent = count;
+      if (boxBadge) boxBadge.textContent = count;
+    }
+
+    async function pushDigitalCustomersToFirebase() {
+      lastCustomerPushTime = Date.now();
+      try {
+        await fetch(`${DB_URL}/digitalCustomers.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(digitalCustomers),
+        });
+      } catch (e) {}
+    }
+
+    async function syncDigitalCustomersFromFirebase(isInitial = false) {
+      if (!isInitial && Date.now() - lastCustomerPushTime < 4000) return;
+
+      try {
+        const res = await fetch(`${DB_URL}/digitalCustomers.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          if (JSON.stringify(data) !== JSON.stringify(digitalCustomers)) {
+            digitalCustomers = data;
+            sortDigitalCustomers();
+            saveDigitalCustomersToStorage();
+            renderDigitalTargetTable();
+            if (!document.getElementById('customer-book-modal').classList.contains('hidden')) {
+              renderCustomerBookList();
+            }
+          }
+        } else if (isInitial && digitalCustomers.length === 0 && history.length > 0) {
+          let migrated = false;
+          history.forEach((trx) => {
+            (trx.items || []).forEach((it) => {
+              if (it.category === 'Digital & PPOB' && it.note) {
+                const cleanNum = normalizeTargetNumber(it.note);
+                if (cleanNum) {
+                  const existing = digitalCustomers.find((c) => normalizeTargetNumber(c.number) === cleanNum);
+                  if (existing) {
+                    existing.count = (Number(existing.count) || 1) + 1;
+                    if (!existing.name && (it.targetName || trx.customerName)) {
+                      existing.name = it.targetName || trx.customerName;
+                    }
+                  } else {
+                    digitalCustomers.push({
+                      id: 'dc-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+                      name: (it.targetName || trx.customerName || '').trim(),
+                      number: it.note.trim(),
+                      lastService: it.name,
+                      count: 1,
+                      lastUsed: trx.timestamp || new Date().toISOString(),
+                    });
+                  }
+                  migrated = true;
+                }
+              }
+            });
+          });
+          if (migrated) {
+            sortDigitalCustomers();
+            saveDigitalCustomersToStorage();
+            await pushDigitalCustomersToFirebase();
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function recordDigitalCustomersFromItems(soldItems, fallbackCustomerName = '') {
+      let changed = false;
+      soldItems.forEach((it) => {
+        if (it.category === 'Digital & PPOB' && it.note && it.note.trim()) {
+          const rawNum = it.note.trim();
+          const normNum = normalizeTargetNumber(rawNum);
+          const enteredName = (it.targetName || fallbackCustomerName || '').trim();
+
+          const existing = digitalCustomers.find((c) => normalizeTargetNumber(c.number) === normNum);
+          if (existing) {
+            if (enteredName) existing.name = enteredName;
+            existing.number = rawNum;
+            existing.lastService = it.name;
+            existing.count = (Number(existing.count) || 1) + 1;
+            existing.lastUsed = new Date().toISOString();
+          } else {
+            digitalCustomers.unshift({
+              id: 'dc-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+              name: enteredName,
+              number: rawNum,
+              lastService: it.name,
+              count: 1,
+              lastUsed: new Date().toISOString(),
+            });
+          }
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        sortDigitalCustomers();
+        saveDigitalCustomersToStorage();
+        await pushDigitalCustomersToFirebase();
+      }
+    }
+
+    function openCustomerBookModal(cartId = null) {
+      activeDigitalCartIdForPicker = cartId;
+      document.getElementById('customer-book-search').value = '';
+      document.getElementById('new-cust-name').value = '';
+      document.getElementById('new-cust-number').value = '';
+      renderCustomerBookList();
+      document.getElementById('customer-book-modal').classList.remove('hidden');
+    }
+
+    function closeCustomerBookModal() {
+      activeDigitalCartIdForPicker = null;
+      document.getElementById('customer-book-modal').classList.add('hidden');
+    }
+
+    async function saveManualDigitalCustomer(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-cust-name').value.trim();
+      const number = document.getElementById('new-cust-number').value.trim();
+      if (!name || !number) return;
+
+      const normNum = normalizeTargetNumber(number);
+      const existing = digitalCustomers.find((c) => normalizeTargetNumber(c.number) === normNum);
+      if (existing) {
+        existing.name = name;
+        existing.number = number;
+        existing.lastUsed = new Date().toISOString();
+        showToast(`Data ${name} diperbarui!`);
+      } else {
+        digitalCustomers.unshift({
+          id: 'dc-' + Date.now(),
+          name,
+          number,
+          lastService: 'Tersimpan Manual',
+          count: 1,
+          lastUsed: new Date().toISOString(),
+        });
+        showToast(`${name} disimpan ke Buku Nomor!`);
+      }
+
+      document.getElementById('new-cust-name').value = '';
+      document.getElementById('new-cust-number').value = '';
+      sortDigitalCustomers();
+      saveDigitalCustomersToStorage();
+      renderCustomerBookList();
+      renderDigitalTargetTable();
+      await pushDigitalCustomersToFirebase();
+    }
+
+    async function editDigitalCustomerName(custId) {
+      const cust = digitalCustomers.find((c) => c.id === custId);
+      if (!cust) return;
+      const newName = prompt(`Ubah nama pelanggan untuk nomor ${cust.number}:`, cust.name || '');
+      if (newName === null) return;
+      cust.name = newName.trim();
+      saveDigitalCustomersToStorage();
+      renderCustomerBookList();
+      renderDigitalTargetTable();
+      await pushDigitalCustomersToFirebase();
+      showToast('Nama pelanggan diperbarui');
+    }
+
+    async function deleteDigitalCustomer(custId) {
+      const cust = digitalCustomers.find((c) => c.id === custId);
+      if (!cust) return;
+      digitalCustomers = digitalCustomers.filter((c) => c.id !== custId);
+      saveDigitalCustomersToStorage();
+      renderCustomerBookList();
+      renderDigitalTargetTable();
+      await pushDigitalCustomersToFirebase();
+      showToast('Nomor dihapus dari buku pelanggan', '🗑️');
+    }
+
+    function selectSavedCustomerForCart(custId, explicitCartId = null) {
+      const cust = digitalCustomers.find((c) => c.id === custId);
+      if (!cust) return;
+
+      const hasDigitalInCart = cart.some((i) => i.category === 'Digital & PPOB');
+      if (!hasDigitalInCart) {
+        copyTextToClipboard(cust.number, `Nomor ${cust.name || cust.number} disalin! (Pilih produk Pulsa/PLN dulu untuk mengisi otomatis)`);
+        closeCustomerBookModal();
+        return;
+      }
+
+      const targetId = explicitCartId || activeDigitalCartIdForPicker;
+      let targetItem = null;
+      if (targetId) {
+        targetItem = cart.find((c) => c.cartId === targetId);
+      }
+      if (!targetItem) {
+        targetItem =
+          cart.find((c) => c.category === 'Digital & PPOB' && !c.note) ||
+          cart.find((c) => c.category === 'Digital & PPOB');
+      }
+
+      if (targetItem) {
+        targetItem.note = cust.number;
+        targetItem.targetName = cust.name || '';
+        renderCart();
+        closeCustomerBookModal();
+        showToast(`Terisi: ${cust.name ? cust.name + ' - ' : ''}${cust.number}`, '⚡');
+      }
+    }
+
+    function renderCustomerBookList() {
+      const container = document.getElementById('customer-book-list');
+      const query = (document.getElementById('customer-book-search')?.value || '').trim().toLowerCase();
+      const hasDigitalInCart = cart.some((i) => i.category === 'Digital & PPOB');
+
+      const filtered = digitalCustomers.filter((c) => {
+        if (!query) return true;
+        return (
+          (c.name || '').toLowerCase().includes(query) ||
+          (c.number || '').toLowerCase().includes(query) ||
+          (c.lastService || '').toLowerCase().includes(query)
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 text-center space-y-1">
+            <p class="text-sm font-semibold text-slate-600">Belum ada nomor tersimpan</p>
+            <p class="text-xs text-slate-400">Setiap transaksi pulsa / token PLN akan otomatis tersimpan di sini beserta urutannya.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((c, idx) => {
+          const displayName = c.name ? escapeHtml(c.name) : '<span class="italic text-slate-400 font-normal">Tanpa Nama (klik ✏️ untuk isi)</span>';
+          const actionBtn = hasDigitalInCart
+            ? `<button
+                type="button"
+                onclick="selectSavedCustomerForCart('${c.id}')"
+                class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-2xs transition"
+              >
+                Pilih
+              </button>`
+            : `<button
+                type="button"
+                onclick="copyTextToClipboard('${escapeHtml(c.number)}', 'Nomor disalin!')"
+                class="px-2.5 py-1.5 bg-slate-100 hover:bg-blue-50 text-blue-700 text-xs font-bold rounded-lg transition"
+              >
+                📋 Salin
+              </button>`;
+
+          return `
+            <div class="p-3.5 hover:bg-slate-50 transition flex items-center justify-between gap-2.5">
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-extrabold bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded">#${idx + 1}</span>
+                  <span class="text-sm font-extrabold text-slate-900 truncate">${displayName}</span>
+                  <button
+                    type="button"
+                    onclick="editDigitalCustomerName('${c.id}')"
+                    title="Edit nama pelanggan"
+                    class="text-xs text-slate-400 hover:text-blue-600 px-1"
+                  >
+                    ✏️
+                  </button>
+                  <span class="text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.2 rounded-full">
+                    ${c.count || 1}x isi
+                  </span>
+                </div>
+                <div class="text-xs sm:text-sm font-mono font-extrabold text-blue-700 tracking-wide">
+                  ${escapeHtml(c.number)}
+                </div>
+                <div class="text-[11px] text-slate-400">
+                  Terakhir: ${escapeHtml(c.lastService || '-')}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${actionBtn}
+                <button
+                  type="button"
+                  onclick="deleteDigitalCustomer('${c.id}')"
+                  title="Hapus nomor"
+                  class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition text-xs"
+                >
+                  🗑️
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
     }
 
     // ==================== NAVIGASI TAB ====================
@@ -1458,7 +1898,7 @@
           localStorage.setItem(STORAGE_KEYS.TELEGRAM, JSON.stringify(telegramConfig));
         }
         if (data && data.geminiKey) {
-          geminiApiKey = data.geminiKey;
+          geminiApiKey = String(data.geminiKey).trim();
           localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, geminiApiKey);
           updateGeminiStatusUI();
         }
@@ -1470,10 +1910,19 @@
       const sub = document.getElementById('ai-status-subtitle');
       if (keyInput && geminiApiKey) keyInput.value = geminiApiKey;
       if (sub) {
-        sub.textContent = geminiApiKey
-          ? 'Gemini AI Aktif • Siap diskusi & kirim pengingat ke Telegram'
-          : 'Mode Analisis Cepat Aktif (Isi API Key untuk obrolan AI bebas)';
+        if (geminiApiKey) {
+          sub.textContent = preferredGeminiModel
+            ? `Gemini AI Aktif (${preferredGeminiModel}) • Sinkron Cloud`
+            : 'Gemini AI Terpasang • Klik 🔑 API Key untuk tes koneksi';
+        } else {
+          sub.textContent = 'Mode Analisis Cepat Aktif (Isi API Key untuk obrolan AI bebas)';
+        }
       }
+    }
+
+    function toggleApiKeyVisibility() {
+      const inp = document.getElementById('gemini-api-key-input');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
     }
 
     function openTelegramModal() {
@@ -1526,7 +1975,10 @@
     function sendTelegramAlert(trx) {
       if (!telegramConfig.botToken || !telegramConfig.chatId) return;
       const itemsText = trx.items
-        .map((i) => `• ${escapeTgHtml(i.name)} (${i.qty}x)${i.note ? ` → Tujuan: <b>${escapeTgHtml(i.note)}</b>` : ''}`)
+        .map((i) => {
+          const nameTag = i.targetName ? ` (${escapeTgHtml(i.targetName)})` : '';
+          return `• ${escapeTgHtml(i.name)} (${i.qty}x)${i.note ? ` → Tujuan: <b>${escapeTgHtml(i.note)}</b>${nameTag}` : ''}`;
+        })
         .join('\n');
 
       const buyerInfo = trx.customerName ? `\n👤 <b>Pembeli:</b> ${escapeTgHtml(trx.customerName)}` : '';
@@ -1795,6 +2247,7 @@
         price: Number(prod.price) || 0,
         qty: 1,
         note: '',
+        targetName: '',
         sn: '',
       });
 
@@ -1843,6 +2296,7 @@
         price,
         qty,
         note,
+        targetName: '',
         sn: '',
       });
 
@@ -1886,10 +2340,30 @@
       updateCartTotalsOnly();
     }
 
+    function updateCartTargetName(cartId, newName) {
+      const item = cart.find((c) => c.cartId === cartId);
+      if (!item) return;
+      item.targetName = newName;
+    }
+
     function updateCartNote(cartId, newNote) {
       const item = cart.find((c) => c.cartId === cartId);
       if (!item) return;
       item.note = newNote;
+
+      if (item.category === 'Digital & PPOB') {
+        const norm = normalizeTargetNumber(newNote);
+        if (norm.length >= 6) {
+          const matched = digitalCustomers.find((c) => normalizeTargetNumber(c.number) === norm);
+          if (matched && matched.name) {
+            item.targetName = matched.name;
+            const nameInput = document.getElementById(`digital-target-name-${cartId}`);
+            if (nameInput && document.activeElement !== nameInput) {
+              nameInput.value = matched.name;
+            }
+          }
+        }
+      }
     }
 
     function clearCart() {
@@ -1915,7 +2389,11 @@
     function renderDigitalTargetTable() {
       const box = document.getElementById('digital-target-table-box');
       const tbody = document.getElementById('digital-target-tbody');
+      const freqBox = document.getElementById('quick-frequent-customers-box');
+      const freqList = document.getElementById('quick-frequent-customers-list');
       const digitalItems = cart.filter((item) => item.category === 'Digital & PPOB');
+
+      updateDigitalCustomerBadges();
 
       if (digitalItems.length === 0) {
         box.classList.add('hidden');
@@ -1928,23 +2406,60 @@
         .map((item) => {
           return `
             <tr class="bg-white">
-              <td class="py-2.5 px-3 text-xs font-bold text-slate-800 align-middle w-2/5">
-                ${escapeHtml(item.name)}
+              <td class="py-2.5 px-2.5 text-xs font-bold text-slate-800 align-top w-1/3">
+                <div>${escapeHtml(item.name)}</div>
+                <button
+                  type="button"
+                  onclick="openCustomerBookModal('${item.cartId}')"
+                  class="mt-1.5 text-[10px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 transition"
+                >
+                  📖 Cari Nama
+                </button>
               </td>
-              <td class="py-2 px-3 align-middle">
+              <td class="py-2 px-2.5 align-middle space-y-1.5">
+                <input
+                  type="text"
+                  id="digital-target-name-${item.cartId}"
+                  value="${escapeHtml(item.targetName || '')}"
+                  oninput="updateCartTargetName('${item.cartId}', this.value)"
+                  placeholder="Nama Pembeli (opsional, mis: Bu RT)"
+                  class="w-full px-2.5 py-1.5 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white placeholder:font-normal placeholder:text-slate-400"
+                />
                 <input
                   type="text"
                   id="digital-target-input-${item.cartId}"
                   value="${escapeHtml(item.note)}"
                   oninput="updateCartNote('${item.cartId}', this.value)"
-                  placeholder="Ketik No. Meter / HP..."
-                  class="w-full px-3 py-2 text-sm font-extrabold tracking-wide text-blue-900 bg-blue-50/60 border-2 border-blue-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white placeholder:font-normal placeholder:text-xs placeholder:text-slate-400"
+                  placeholder="Wajib: No. Meter PLN / No. HP..."
+                  class="w-full px-2.5 py-2 text-sm font-extrabold tracking-wide text-blue-900 bg-blue-50/60 border-2 border-blue-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white placeholder:font-normal placeholder:text-xs placeholder:text-slate-400"
                 />
               </td>
             </tr>
           `;
         })
         .join('');
+
+      if (digitalCustomers.length > 0) {
+        freqBox.classList.remove('hidden');
+        freqList.innerHTML = digitalCustomers
+          .slice(0, 6)
+          .map((c) => {
+            const label = c.name ? `${c.name} (${c.number})` : c.number;
+            return `
+              <button
+                type="button"
+                onclick="selectSavedCustomerForCart('${c.id}')"
+                class="px-2.5 py-1 rounded-full bg-white hover:bg-blue-600 text-blue-800 hover:text-white border border-blue-300 text-[11px] font-bold whitespace-nowrap shadow-2xs transition flex items-center gap-1"
+              >
+                <span>${escapeHtml(label)}</span>
+                <span class="opacity-70 text-[9px]">(${c.count || 1}x)</span>
+              </button>
+            `;
+          })
+          .join('');
+      } else {
+        freqBox.classList.add('hidden');
+      }
     }
 
     function renderCart() {
@@ -1974,7 +2489,7 @@
           .map((item) => {
             const isDigital = item.category === 'Digital & PPOB';
             const noteInputHtml = isDigital
-              ? `<div class="text-[11px] text-blue-700 font-semibold">↑ Isi No. Meter / HP pada tabel biru di atas</div>`
+              ? `<div class="text-[11px] text-blue-700 font-semibold">↑ Isi Nama & No. Meter/HP pada tabel biru di atas</div>`
               : `
                 <input
                   type="text"
@@ -2139,7 +2654,10 @@
         btnKasbon.className =
           'py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-amber-600 text-white border-amber-600 shadow-sm';
         boxKasbon.classList.remove('hidden');
-        setTimeout(() => document.getElementById('kasbon-customer-name').focus(), 50);
+        const digitalName = cart.find((i) => i.targetName && i.targetName.trim())?.targetName || '';
+        const kasbonInput = document.getElementById('kasbon-customer-name');
+        if (!kasbonInput.value && digitalName) kasbonInput.value = digitalName;
+        setTimeout(() => kasbonInput.focus(), 50);
       }
 
       updateCheckoutButtons();
@@ -2227,6 +2745,13 @@
           document.getElementById('kasbon-customer-name').focus();
           return;
         }
+      } else {
+        const digitalNames = cart
+          .filter((i) => i.category === 'Digital & PPOB' && i.targetName && i.targetName.trim())
+          .map((i) => i.targetName.trim());
+        if (digitalNames.length > 0) {
+          customerName = [...new Set(digitalNames)].join(', ');
+        }
       }
 
       const total = getCartTotal();
@@ -2270,6 +2795,7 @@
         qty: item.qty,
         subtotal: item.price * item.qty,
         note: item.note ? item.note.trim() : '',
+        targetName: item.targetName ? item.targetName.trim() : '',
         sn: '',
       }));
 
@@ -2291,6 +2817,8 @@
         change,
         status: mode === 'remote' ? 'pending' : 'completed',
       };
+
+      await recordDigitalCustomersFromItems(soldItems, customerName);
 
       const lowStockTriggered = await deductStockForItems(soldItems);
       checkAndSendLowStockTelegram(lowStockTriggered);
@@ -2345,7 +2873,9 @@
       activeWaitingOrderId = fbKey;
       const prodNames = trx.items.map((i) => `${i.name} (${i.qty}x)`).join(', ');
       document.getElementById('wait-prod-name').textContent = prodNames;
-      document.getElementById('wait-target').textContent = trx.targetNumber || '-';
+      document.getElementById('wait-target').textContent = trx.customerName
+        ? `${trx.targetNumber} (${trx.customerName})`
+        : trx.targetNumber || '-';
       document.getElementById('wait-total').textContent = formatRupiah(trx.total);
       document.getElementById('waiting-modal').classList.remove('hidden');
     }
@@ -2365,6 +2895,7 @@
     // ==================== SINKRONISASI GABUNGAN FIREBASE ====================
     async function syncAllFromFirebase() {
       await syncProductsFromFirebase(false);
+      await syncDigitalCustomersFromFirebase(false);
 
       try {
         const res = await fetch(`${DB_URL}/orders.json`);
@@ -2563,7 +3094,7 @@
                   <span class="text-slate-400">${formatDateTimeID(o.timestamp)}</span>
                 </div>
                 <div class="text-sm font-bold text-slate-800">${escapeHtml(summary)}</div>
-                <div class="text-xs text-slate-500">Tujuan: <strong class="text-slate-800">${escapeHtml(o.targetNumber)}</strong></div>
+                <div class="text-xs text-slate-500">Tujuan: <strong class="text-slate-800">${escapeHtml(o.targetNumber)}</strong>${o.customerName ? ` (${escapeHtml(o.customerName)})` : ''}</div>
                 <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 font-mono text-xs font-bold text-slate-900 break-all">
                   SN: ${escapeHtml(formatTokenBlocks(o.sn))}
                 </div>
@@ -2747,7 +3278,7 @@
       const itemsHtml = trx.items
         .map((item) => {
           const targetHtml = item.note
-            ? `<div class="text-xs font-semibold mt-0.5 break-all">Tujuan: ${escapeHtml(item.note)}</div>`
+            ? `<div class="text-xs font-semibold mt-0.5 break-all">Tujuan: ${escapeHtml(item.note)}${item.targetName ? ` (${escapeHtml(item.targetName)})` : ''}</div>`
             : '';
           const itemSn = item.sn || (item.category === 'Digital & PPOB' ? trx.sn : '');
           const snHtml = itemSn
@@ -2876,7 +3407,7 @@
             Number(item.subtotal).toLocaleString('id-ID')
           )
         );
-        if (item.note) lines.push(`Tujuan: ${item.note}`);
+        if (item.note) lines.push(`Tujuan: ${item.note}${item.targetName ? ` (${item.targetName})` : ''}`);
         const itemSn = item.sn || (item.category === 'Digital & PPOB' ? trx.sn : '');
         if (itemSn) lines.push(`*TOKEN/SN: ${formatTokenBlocks(itemSn)}*`);
       });
@@ -3198,7 +3729,10 @@
         const matchSn = (trx.sn || '').toLowerCase().includes(query);
         const matchCust = (trx.customerName || '').toLowerCase().includes(query);
         const matchItem = (trx.items || []).some(
-          (i) => i.name.toLowerCase().includes(query) || (i.note && i.note.toLowerCase().includes(query))
+          (i) =>
+            i.name.toLowerCase().includes(query) ||
+            (i.note && i.note.toLowerCase().includes(query)) ||
+            (i.targetName && i.targetName.toLowerCase().includes(query))
         );
         return matchId || matchSn || matchCust || matchItem;
       });
@@ -3218,7 +3752,7 @@
       listContainer.innerHTML = filtered
         .map((trx) => {
           const itemSummary = (trx.items || [])
-            .map((i) => `${i.name} (${i.qty}x)${i.note ? ` [${i.note}]` : ''}`)
+            .map((i) => `${i.name} (${i.qty}x)${i.note ? ` [${i.note}${i.targetName ? ` - ${i.targetName}` : ''}]` : ''}`)
             .join(', ');
 
           const profit = calcTransactionProfit(trx);
@@ -3347,14 +3881,16 @@
       );
     }
 
-    // ==================== TAB 6: ASISTEN AI CERDAS (GEMINI + AUTO RETRY + KIRIM TELE) ====================
+    // ==================== TAB 6: ASISTEN AI CERDAS (AUTO-DISCOVER MODEL + ANTI-CONGESTION) ====================
     function toggleGeminiKeyBox() {
       document.getElementById('gemini-key-box').classList.toggle('hidden');
     }
 
     async function saveGeminiApiKey() {
       geminiApiKey = document.getElementById('gemini-api-key-input').value.trim();
+      preferredGeminiModel = '';
       localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, geminiApiKey);
+      localStorage.removeItem(STORAGE_KEYS.GEMINI_MODEL);
       updateGeminiStatusUI();
       try {
         await fetch(`${DB_URL}/config/geminiKey.json`, {
@@ -3363,8 +3899,180 @@
           body: JSON.stringify(geminiApiKey),
         });
       } catch (e) {}
-      toggleGeminiKeyBox();
       showToast(geminiApiKey ? 'Gemini API Key tersimpan & sinkron ke semua HP!' : 'API Key dihapus');
+    }
+
+    async function callSingleGeminiModel(apiKey, modelName, fullPromptText) {
+      const cleanModel = modelName.replace(/^models\//, '');
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+      const payload = {
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: fullPromptText }],
+          },
+        ],
+      };
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (res.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+        return { ok: true, model: cleanModel, text: data.candidates[0].content.parts[0].text };
+      }
+
+      const errMsg = data?.error?.message || `HTTP ${res.status}`;
+      return { ok: false, model: cleanModel, status: res.status, error: errMsg };
+    }
+
+    async function fetchAvailableModelsForKey(apiKey) {
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey.trim())}`
+        );
+        if (!res.ok) return [];
+        const data = await res.json();
+        if (!Array.isArray(data.models)) return [];
+
+        const usable = data.models
+          .filter(
+            (m) =>
+              Array.isArray(m.supportedGenerationMethods) &&
+              m.supportedGenerationMethods.includes('generateContent') &&
+              !m.name.includes('embedding') &&
+              !m.name.includes('imagen') &&
+              !m.name.includes('veo') &&
+              !m.name.includes('tts') &&
+              !m.name.includes('robotics')
+          )
+          .map((m) => m.name.replace(/^models\//, ''));
+
+        // Urutkan agar model ringan (flash-lite / flash / gemma) dicoba lebih dulu
+        usable.sort((a, b) => {
+          const score = (name) => {
+            if (name.includes('flash-lite')) return 1;
+            if (name.includes('2.5-flash')) return 2;
+            if (name.includes('3-flash')) return 3;
+            if (name.includes('gemma-3-27b')) return 4;
+            if (name.includes('flash')) return 5;
+            if (name.includes('pro')) return 6;
+            return 7;
+          };
+          return score(a) - score(b);
+        });
+
+        return usable;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function runGeminiWithSmartFallback(apiKey, promptText) {
+      const basePriority = [
+        ...(preferredGeminiModel ? [preferredGeminiModel] : []),
+        'gemini-2.5-flash-lite',
+        'gemini-2.5-flash',
+        'gemini-3-flash-preview',
+        'gemini-3.1-flash-lite-preview',
+        'gemma-3-27b-it',
+        'gemini-flash-latest',
+      ];
+
+      const tried = new Set();
+      const errorLogs = [];
+
+      // Tahap 1: Coba daftar prioritas utama
+      for (const m of basePriority) {
+        const clean = m.replace(/^models\//, '');
+        if (!clean || tried.has(clean)) continue;
+        tried.add(clean);
+
+        try {
+          const res = await callSingleGeminiModel(apiKey, clean, promptText);
+          if (res.ok) {
+            preferredGeminiModel = clean;
+            localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, clean);
+            updateGeminiStatusUI();
+            return { ok: true, model: clean, text: res.text };
+          }
+          errorLogs.push(`[${clean}] ${res.error}`);
+        } catch (err) {
+          errorLogs.push(`[${clean}] ${err.message || 'Network error'}`);
+        }
+      }
+
+      // Tahap 2: Ambil daftar model langsung dari akun Google user & coba yang belum dicoba
+      const dynamicModels = await fetchAvailableModelsForKey(apiKey);
+      for (const m of dynamicModels.slice(0, 8)) {
+        if (tried.has(m)) continue;
+        tried.add(m);
+
+        try {
+          const res = await callSingleGeminiModel(apiKey, m, promptText);
+          if (res.ok) {
+            preferredGeminiModel = m;
+            localStorage.setItem(STORAGE_KEYS.GEMINI_MODEL, m);
+            updateGeminiStatusUI();
+            return { ok: true, model: m, text: res.text };
+          }
+          errorLogs.push(`[${m}] ${res.error}`);
+        } catch (err) {
+          errorLogs.push(`[${m}] ${err.message || 'Network error'}`);
+        }
+      }
+
+      return {
+        ok: false,
+        errors: errorLogs,
+        summaryError: errorLogs[0] || 'Tidak ada model yang merespons',
+      };
+    }
+
+    async function testGeminiApiKey() {
+      const inputVal = document.getElementById('gemini-api-key-input').value.trim();
+      const resultBox = document.getElementById('gemini-test-result');
+      const btn = document.getElementById('btn-test-gemini');
+
+      if (!inputVal) {
+        resultBox.className = 'text-xs p-2.5 rounded-xl border bg-rose-50 border-rose-200 text-rose-800';
+        resultBox.textContent = '⚠️ Tempel dulu API Key Gemini di kotak atas sebelum mengetes.';
+        resultBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Mencari model aktif...';
+      resultBox.className = 'text-xs p-2.5 rounded-xl border bg-slate-50 border-slate-200 text-slate-700';
+      resultBox.textContent = 'Sedang mencari jalur model Gemini yang paling lancar dan tidak padat...';
+      resultBox.classList.remove('hidden');
+
+      preferredGeminiModel = '';
+      const result = await runGeminiWithSmartFallback(inputVal, 'Balas singkat 1 kalimat: Siap membantu Toko Bu Nis!');
+
+      if (result.ok) {
+        geminiApiKey = inputVal;
+        localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, geminiApiKey);
+        updateGeminiStatusUI();
+        fetch(`${DB_URL}/config/geminiKey.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(geminiApiKey),
+        }).catch(() => {});
+
+        resultBox.className = 'text-xs p-2.5 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800 font-semibold';
+        resultBox.textContent = `✅ Berhasil terhubung! Menggunakan jalur model "${result.model}" dan otomatis disimpan ke Cloud.`;
+      } else {
+        const detailLines = result.errors.slice(0, 4).map((e) => `• ${escapeHtml(e)}`).join('<br/>');
+        resultBox.className = 'text-xs p-2.5 rounded-xl border bg-rose-50 border-rose-200 text-rose-800 leading-relaxed';
+        resultBox.innerHTML = `<strong>❌ Semua jalur sedang padat / ditolak:</strong><br/>${detailLines}<br/><span class="text-[11px] mt-1 inline-block">Jika tertulis <em>high demand</em>, tunggu 1-2 menit lalu tekan <strong>⚡ Tes Koneksi</strong> lagi.</span>`;
+      }
+
+      btn.disabled = false;
+      btn.textContent = '⚡ Tes Koneksi';
     }
 
     function computeStoreAnalytics() {
@@ -3557,6 +4265,14 @@
               .join('\n')
           : 'Tidak ada kasbon yang belum lunas.';
 
+      const digitalCustText =
+        digitalCustomers.length > 0
+          ? digitalCustomers
+              .slice(0, 15)
+              .map((c) => `- ${c.name || 'Tanpa Nama'} (${c.number}): ${c.count || 1}x transaksi, terakhir ${c.lastService || '-'}`)
+              .join('\n')
+          : 'Belum ada pelanggan digital tersimpan.';
+
       const topText =
         stats.topProducts.length > 0
           ? stats.topProducts
@@ -3576,6 +4292,7 @@
         `- Pemasukan Tunai: ${formatRupiah(stats.tunaiTotal)} | Pemasukan QRIS: ${formatRupiah(stats.qrisTotal)}\n` +
         `- Total Piutang Kasbon Belum Lunas: ${formatRupiah(stats.unpaidKasbonTotal)} (${stats.unpaidKasbon.length} orang)\n\n` +
         `[DAFTAR KASBON BELUM LUNAS]\n${kasbonText}\n\n` +
+        `[PELANGGAN LANGGANAN PULSA & TOKEN PLN]\n${digitalCustText}\n\n` +
         `[PRODUK TERLARIS]\n${topText}\n\n` +
         `[KATALOG BARANG, HARGA MODAL, HARGA JUAL & STOK SAAT INI]\n${productListText}`
       );
@@ -3649,72 +4366,24 @@
 
       if (geminiApiKey) {
         const systemContext = buildLiveStorePromptContext();
-        const recentTurns = aiChatHistory
+        const recentHistoryText = aiChatHistory
           .slice(1, -1)
-          .slice(-8)
-          .map((m) => ({
-            role: m.role === 'user' ? 'user' : 'model',
-            parts: [{ text: m.text }],
-          }));
+          .slice(-6)
+          .map((m) => `${m.role === 'user' ? 'Pemilik Toko' : 'Asisten AI'}: ${m.text}`)
+          .join('\n');
 
-        const payload = {
-          systemInstruction: {
-            parts: [{ text: systemContext }],
-          },
-          contents: [
-            ...recentTurns,
-            {
-              role: 'user',
-              parts: [{ text: question }],
-            },
-          ],
-        };
+        const combinedPrompt =
+          `${systemContext}\n\n` +
+          (recentHistoryText ? `[RIWAYAT OBROLAN SEBELUMNYA]\n${recentHistoryText}\n\n` : '') +
+          `[PERTANYAAN BARU DARI PEMILIK TOKO]\n${question}`;
 
-        const models = ['gemini-3.8-flash', 'gemini-3.8-flash-lite'];
-        let lastErrorMsg = '';
-        let isKeyError = false;
-
-        for (const modelName of models) {
-          for (let attempt = 0; attempt < 2; attempt++) {
-            try {
-              const res = await fetch(
-                `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(geminiApiKey)}`,
-                {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(payload),
-                }
-              );
-              const data = await res.json();
-              const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (aiText) return aiText;
-
-              if (data?.error?.message) {
-                lastErrorMsg = data.error.message;
-                const lowerErr = lastErrorMsg.toLowerCase();
-                if (lowerErr.includes('api key') || lowerErr.includes('permission') || lowerErr.includes('invalid')) {
-                  isKeyError = true;
-                  break;
-                }
-                if (lowerErr.includes('high demand') || lowerErr.includes('overloaded') || lowerErr.includes('quota')) {
-                  await new Promise((r) => setTimeout(r, 1500));
-                  continue;
-                }
-                break;
-              }
-            } catch (err) {
-              await new Promise((r) => setTimeout(r, 1000));
-            }
-          }
-          if (isKeyError) break;
+        const result = await runGeminiWithSmartFallback(geminiApiKey, combinedPrompt);
+        if (result.ok) {
+          return result.text;
         }
 
-        if (isKeyError) {
-          return `⚠️ **API Key bermasalah:** ${lastErrorMsg}\n\nSilakan periksa kembali kunci di tombol **🔑 API Key**.`;
-        }
-
-        const serverNote = `\n\n*(ℹ️ Server Gemini sedang padat sementara, jadi saya tampilkan data langsung dari toko.)*`;
-        return buildLocalSmartFallback(question, stats, serverNote);
+        const realErrorNote = `\n\n*(ℹ️ Server Google sedang sibuk sementara: ${result.summaryError} — otomatis memakai data langsung toko.)*`;
+        return buildLocalSmartFallback(question, stats, realErrorNote);
       }
 
       const tipNote = `\n\n💡 *Tips:* Klik tombol **🔑 API Key** di pojok kanan atas kotak chat ini supaya kita bisa ngobrol bebas dengan AI Gemini!`;
