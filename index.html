@@ -1162,52 +1162,95 @@
       <div class="no-print p-4 bg-white border-t border-slate-200 space-y-2.5">
         <!-- Pemberitahuan otomatis jika dibuka dari dalam iframe Preview -->
         <div id="receipt-iframe-notice" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] text-amber-900 leading-relaxed">
-          ⚠️ <strong>Info Mode Preview:</strong> Browser memblokir jendela Print di dalam pratinjau ini. Setelah file di-upload ke <strong>GitHub Pages</strong> atau dibuka langsung di Chrome, tombol <strong>Cetak Struk</strong> akan langsung berfungsi. Untuk sekarang kamu bisa pakai tombol <strong>🖼️ Simpan Gambar</strong> di bawah!
+          ⚠️ <strong>Info Mode Preview:</strong> Browser memblokir fitur print di dalam pratinjau ini. Silakan buka link web kasir langsung di <strong>Chrome HP / GitHub Pages</strong> agar tombol Print Bluetooth & Print Browser berfungsi penuh.
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
+        <!-- Baris 1: Tombol Utama Khusus Printer Thermal Bluetooth HP (58mm) -->
+        <div class="grid grid-cols-2 gap-2">
           <button
             type="button"
-            onclick="triggerPrintReceipt()"
-            class="py-3 px-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-1.5"
+            id="btn-bt-print"
+            onclick="printReceiptViaWebBluetooth()"
+            class="py-3 px-3 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-1.5"
           >
-            <span>🖨️ Cetak Struk</span>
+            <span>🔵 Print Bluetooth</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="printReceiptViaRawBT()"
+            class="py-3 px-3 bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-1.5"
+          >
+            <span>⚡ Print RawBT</span>
+          </button>
+        </div>
+
+        <!-- Baris 2: Bagikan ke App Printer HP & Kirim ke WhatsApp -->
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onclick="shareOrDownloadReceiptPng(true)"
+            class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-1.5"
+          >
+            <span>📤 App Printer HP</span>
           </button>
 
           <button
             type="button"
             onclick="sendReceiptToWhatsApp()"
-            class="py-3 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-1.5"
+            class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-1.5"
           >
             <span>📲 Kirim ke WA</span>
           </button>
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
+        <!-- Baris 3: Print Browser (Wi-Fi/USB), Simpan PNG, Salin & Selesai -->
+        <div class="grid grid-cols-4 gap-1.5">
           <button
             type="button"
-            onclick="downloadReceiptAsPng()"
-            class="py-2.5 px-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs rounded-xl transition"
+            onclick="triggerPrintReceipt()"
+            class="py-2 px-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] rounded-xl transition"
+            title="Print standar browser (Wi-Fi / Kabel USB / Layanan Cetak Android)"
           >
-            🖼️ Simpan Gambar
+            🖨️ Browser
+          </button>
+
+          <button
+            type="button"
+            onclick="shareOrDownloadReceiptPng(false)"
+            class="py-2 px-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] rounded-xl transition"
+          >
+            🖼️ Simpan PNG
           </button>
 
           <button
             type="button"
             onclick="copyReceiptText()"
-            class="py-2.5 px-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition"
+            class="py-2 px-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[11px] rounded-xl transition"
           >
-            📋 Salin Teks
+            📋 Salin
           </button>
 
           <button
             type="button"
             onclick="closeReceiptModal()"
-            class="py-2.5 px-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs rounded-xl transition"
+            class="py-2 px-1.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-[11px] rounded-xl transition"
           >
             Selesai
           </button>
         </div>
+
+        <!-- Panduan Singkat Cetak Thermal dari HP -->
+        <details class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[11px] text-slate-600">
+          <summary class="font-bold text-slate-700 cursor-pointer select-none">
+            ❓ Printer thermal tidak muncul di HP? Klik panduan ini
+          </summary>
+          <div class="mt-1.5 space-y-1 leading-relaxed text-slate-600">
+            <p>HP Android memang tidak menampilkan printer Bluetooth di menu <em>Print Browser</em> bawaan. Gunakan salah satu cara ini:</p>
+            <p>1. <strong>Langsung via Chrome:</strong> Nyalakan Bluetooth HP & printer, lalu tekan tombol <strong>🔵 Print Bluetooth</strong> di atas dan pilih nama printermu (misal: <em>WOYA / RPP02N / BlueTooth Printer</em>).</p>
+            <p>2. <strong>Via Aplikasi Gratis:</strong> Instal aplikasi <strong>RawBT</strong> atau <strong>Bluetooth Print</strong> di Play Store, sambungkan printer sekali di aplikasi tersebut, lalu tekan <strong>⚡ Print RawBT</strong> atau <strong>📤 App Printer HP</strong>.</p>
+          </div>
+        </details>
       </div>
     </div>
   </div>
@@ -1452,2140 +1495,252 @@
     let lastProductPushTime = 0;
     let lastCustomerPushTime = 0;
 
+    // Cache koneksi printer Bluetooth agar cetak berikutnya langsung 1x klik
+    let cachedBtDevice = null;
+    let cachedBtCharacteristic = null;
+
     // Multi-turn Chat History untuk Gemini AI
-    let aiChatHistory = [
-      {
-        role: 'ai',
-        text: 'Halo Dimas! Saya Asisten AI **TOKO BU NIS**. Saya memantau sisa stok, modal & laba bersih, daftar kasbon pelanggan, serta riwayat pelanggan pulsa/PLN secara langsung. Ada yang mau dicek hari ini?',
-      },
-    ];
-
-    window.addEventListener('DOMContentLoaded', async () => {
-      loadFromStorage();
-      applyStoreSettingsToUI();
-      setReceiptPrintFont(receiptPrintFont, false);
-      toggleStockInputByCategory();
-      renderCategoryPills();
-      renderPosProducts();
-      renderCart();
-      renderManageProducts();
-      renderHistory();
-      renderKasbonTab();
-      renderAiTab();
-      updateDigitalCustomerBadges();
-
-      await loadCloudConfigs();
-      await syncProductsFromFirebase(true);
-      await syncDigitalCustomersFromFirebase(true);
-      await syncAllFromFirebase();
-      setInterval(syncAllFromFirebase, 2500);
-    });
-
-    function loadFromStorage() {
-      try {
-        const savedProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
-        products = savedProducts ? JSON.parse(savedProducts) : [...DEFAULT_PRODUCTS];
-        products = products.map((p) => ({
-          ...p,
-          costPrice: p.costPrice !== undefined ? Number(p.costPrice) : Math.round(Number(p.price) * 0.85),
-          trackStock: p.trackStock !== undefined ? p.trackStock : p.category !== 'Digital & PPOB',
-          stock: p.stock !== undefined ? Number(p.stock) : 10,
-        }));
-      } catch (e) {
-        products = [...DEFAULT_PRODUCTS];
-      }
-
-      try {
-        const savedHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
-        history = savedHistory ? JSON.parse(savedHistory) : [];
-      } catch (e) {
-        history = [];
-      }
-
-      try {
-        const savedCust = localStorage.getItem(STORAGE_KEYS.DIGITAL_CUSTOMERS);
-        digitalCustomers = savedCust ? JSON.parse(savedCust) : [];
-        sortDigitalCustomers();
-      } catch (e) {
-        digitalCustomers = [];
-      }
-
-      try {
-        const savedDeleted = localStorage.getItem(STORAGE_KEYS.DELETED_IDS);
-        deletedOrderIds = new Set(savedDeleted ? JSON.parse(savedDeleted) : []);
-      } catch (e) {
-        deletedOrderIds = new Set();
-      }
-
-      try {
-        const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-        storeSettings = savedSettings ? { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) } : { ...DEFAULT_SETTINGS };
-      } catch (e) {
-        storeSettings = { ...DEFAULT_SETTINGS };
-      }
-
-      try {
-        const savedTg = localStorage.getItem(STORAGE_KEYS.TELEGRAM);
-        if (savedTg) telegramConfig = { ...telegramConfig, ...JSON.parse(savedTg) };
-      } catch (e) {}
-
-      const savedPrintFont = localStorage.getItem(STORAGE_KEYS.PRINT_FONT);
-      if (savedPrintFont === 'standard' || savedPrintFont === 'extrabold') {
-        receiptPrintFont = savedPrintFont;
-      }
-
-      geminiApiKey = (localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
-      preferredGeminiModel = (localStorage.getItem(STORAGE_KEYS.GEMINI_MODEL) || '').trim();
-      updateGeminiStatusUI();
-    }
-
-    function saveProductsToStorage() {
-      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
-    }
-
-    function saveHistoryToStorage() {
-      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
-    }
-
-    function saveDigitalCustomersToStorage() {
-      localStorage.setItem(STORAGE_KEYS.DIGITAL_CUSTOMERS, JSON.stringify(digitalCustomers));
-      updateDigitalCustomerBadges();
-    }
-
-    function saveDeletedIdsToStorage() {
-      localStorage.setItem(STORAGE_KEYS.DELETED_IDS, JSON.stringify(Array.from(deletedOrderIds)));
-    }
-
-    function saveSettingsToStorage() {
-      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(storeSettings));
-    }
-
-    // ==================== HELPER ====================
-    function formatRupiah(num) {
-      const val = Number(num) || 0;
-      return 'Rp ' + val.toLocaleString('id-ID');
-    }
-
-    function formatTokenBlocks(sn) {
-      if (!sn) return '';
-      const clean = String(sn).replace(/\s+/g, '');
-      if (/^\d{20}$/.test(clean)) {
-        return clean.match(/.{1,4}/g).join('-');
-      }
-      return sn;
-    }
-
-    function escapeHtml(text) {
-      if (!text) return '';
-      return String(text)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function escapeTgHtml(text) {
-      if (!text) return '';
-      return String(text)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    }
-
-    function normalizeTargetNumber(raw) {
-      return String(raw || '').replace(/[\s\-]+/g, '').trim();
-    }
-
-    function playBeep() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.14);
-        gain.gain.setValueAtTime(0.2, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.45);
-      } catch (e) {}
-    }
-
-    function showToast(message, icon = '✅') {
-      const banner = document.getElementById('toast-banner');
-      document.getElementById('toast-text').textContent = message;
-      document.getElementById('toast-icon').textContent = icon;
-      banner.classList.remove('hidden');
-
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        banner.classList.add('hidden');
-      }, 2800);
-    }
-
-    function copyTextToClipboard(text, successMsg = 'Disalin ke clipboard!') {
-      const tempArea = document.createElement('textarea');
-      tempArea.value = text;
-      tempArea.style.position = 'fixed';
-      tempArea.style.left = '-9999px';
-      document.body.appendChild(tempArea);
-      tempArea.select();
-      tempArea.setSelectionRange(0, 99999);
-      try {
-        document.execCommand('copy');
-        showToast(successMsg, '📋');
-      } catch (err) {
-        showToast('Gagal menyalin teks', '⚠️');
-      } finally {
-        document.body.removeChild(tempArea);
-      }
-    }
-
-    function getCategoryBadgeClass(category) {
-      switch (category) {
-        case 'Digital & PPOB':
-          return 'bg-blue-50 text-blue-700 border-blue-200';
-        case 'Minuman':
-          return 'bg-cyan-50 text-cyan-700 border-cyan-200';
-        case 'Jajanan & Rokok':
-          return 'bg-amber-50 text-amber-700 border-amber-200';
-        case 'Sembako & Harian':
-          return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-        default:
-          return 'bg-slate-100 text-slate-700 border-slate-200';
-      }
-    }
-
-    // ==================== BUKU PELANGGAN PULSA & PLN ====================
-    function sortDigitalCustomers() {
-      digitalCustomers.sort((a, b) => {
-        const diffCount = (Number(b.count) || 1) - (Number(a.count) || 1);
-        if (diffCount !== 0) return diffCount;
-        return new Date(b.lastUsed || 0) - new Date(a.lastUsed || 0);
-      });
-    }
-
-    function updateDigitalCustomerBadges() {
-      const count = digitalCustomers.length;
-      const headerBadge = document.getElementById('header-customer-count');
-      const boxBadge = document.getElementById('digital-box-cust-count');
-      if (headerBadge) headerBadge.textContent = count;
-      if (boxBadge) boxBadge.textContent = count;
-    }
-
-    async function pushDigitalCustomersToFirebase() {
-      lastCustomerPushTime = Date.now();
-      try {
-        await fetch(`${DB_URL}/digitalCustomers.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(digitalCustomers),
-        });
-      } catch (e) {}
-    }
-
-    async function syncDigitalCustomersFromFirebase(isInitial = false) {
-      if (!isInitial && Date.now() - lastCustomerPushTime < 4000) return;
-
-      try {
-        const res = await fetch(`${DB_URL}/digitalCustomers.json`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (Array.isArray(data)) {
-          if (JSON.stringify(data) !== JSON.stringify(digitalCustomers)) {
-            digitalCustomers = data;
-            sortDigitalCustomers();
-            saveDigitalCustomersToStorage();
-            renderDigitalTargetTable();
-            if (!document.getElementById('customer-book-modal').classList.contains('hidden')) {
-              renderCustomerBookList();
-            }
-          }
-        } else if (isInitial && digitalCustomers.length === 0 && history.length > 0) {
-          let migrated = false;
-          history.forEach((trx) => {
-            (trx.items || []).forEach((it) => {
-              if (it.category === 'Digital & PPOB' && it.note) {
-                const cleanNum = normalizeTargetNumber(it.note);
-                if (cleanNum) {
-                  const existing = digitalCustomers.find((c) => normalizeTargetNumber(c.number) === cleanNum);
-                  if (existing) {
-                    existing.count = (Number(existing.count) || 1) + 1;
-                    if (!existing.name && (it.targetName || trx.customerName)) {
-                      existing.name = it.targetName || trx.customerName;
-                    }
-                  } else {
-                    digitalCustomers.push({
-                      id: 'dc-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
-                      name: (it.targetName || trx.customerName || '').trim(),
-                      number: it.note.trim(),
-                      lastService: it.name,
-                      count: 1,
-                      lastUsed: trx.timestamp || new Date().toISOString(),
-                    });
-                  }
-                  migrated = true;
-                }
-              }
-            });
-          });
-          if (migrated) {
-            sortDigitalCustomers();
-            saveDigitalCustomersToStorage();
-            await pushDigitalCustomersToFirebase();
-          }
-        }
-      } catch (e) {}
-    }
-
-    async function recordDigitalCustomersFromItems(soldItems, fallbackCustomerName = '') {
-      let changed = false;
-      soldItems.forEach((it) => {
-        if (it.category === 'Digital & PPOB' && it.note && it.note.trim()) {
-          const rawNum = it.note.trim();
-          const normNum = normalizeTargetNumber(rawNum);
-          const enteredName = (it.targetName || fallbackCustomerName || '').trim();
-
-          const existing = digitalCustomers.find((c) => normalizeTargetNumber(c.number) === normNum);
-          if (existing) {
-            if (enteredName) existing.name = enteredName;
-            existing.number = rawNum;
-            existing.lastService = it.name;
-            existing.count = (Number(existing.count) || 1) + 1;
-            existing.lastUsed = new Date().toISOString();
-          } else {
-            digitalCustomers.unshift({
-              id: 'dc-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
-              name: enteredName,
-              number: rawNum,
-              lastService: it.name,
-              count: 1,
-              lastUsed: new Date().toISOString(),
-            });
-          }
-          changed = true;
-        }
-      });
-
-      if (changed) {
-        sortDigitalCustomers();
-        saveDigitalCustomersToStorage();
-        await pushDigitalCustomersToFirebase();
-      }
-    }
-
-    function openCustomerBookModal(cartId = null) {
-      activeDigitalCartIdForPicker = cartId;
-      document.getElementById('customer-book-search').value = '';
-      document.getElementById('new-cust-name').value = '';
-      document.getElementById('new-cust-number').value = '';
-      renderCustomerBookList();
-      document.getElementById('customer-book-modal').classList.remove('hidden');
-    }
-
-    function closeCustomerBookModal() {
-      activeDigitalCartIdForPicker = null;
-      document.getElementById('customer-book-modal').classList.add('hidden');
-    }
-
-    async function saveManualDigitalCustomer(e) {
-      e.preventDefault();
-      const name = document.getElementById('new-cust-name').value.trim();
-      const number = document.getElementById('new-cust-number').value.trim();
-      if (!name || !number) return;
-
-      const normNum = normalizeTargetNumber(number);
-      const existing = digitalCustomers.find((c) => normalizeTargetNumber(c.number) === normNum);
-      if (existing) {
-        existing.name = name;
-        existing.number = number;
-        existing.lastUsed = new Date().toISOString();
-        showToast(`Data ${name} diperbarui!`);
-      } else {
-        digitalCustomers.unshift({
-          id: 'dc-' + Date.now(),
-          name,
-          number,
-          lastService: 'Tersimpan Manual',
-          count: 1,
-          lastUsed: new Date().toISOString(),
-        });
-        showToast(`${name} disimpan ke Buku Nomor!`);
-      }
-
-      document.getElementById('new-cust-name').value = '';
-      document.getElementById('new-cust-number').value = '';
-      sortDigitalCustomers();
-      saveDigitalCustomersToStorage();
-      renderCustomerBookList();
-      renderDigitalTargetTable();
-      await pushDigitalCustomersToFirebase();
-    }
-
-    function editDigitalCustomerName(custId) {
-      const cust = digitalCustomers.find((c) => c.id === custId);
-      if (!cust) return;
-      document.getElementById('edit-cust-id-hidden').value = custId;
-      document.getElementById('edit-cust-number-label').textContent = `Nomor: ${cust.number}`;
-      document.getElementById('edit-cust-name-input').value = cust.name || '';
-      document.getElementById('edit-cust-name-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('edit-cust-name-input').focus(), 50);
-    }
-
-    function closeEditCustNameModal() {
-      document.getElementById('edit-cust-name-modal').classList.add('hidden');
-    }
-
-    async function submitEditCustName(e) {
-      e.preventDefault();
-      const custId = document.getElementById('edit-cust-id-hidden').value;
-      const newName = document.getElementById('edit-cust-name-input').value.trim();
-      const cust = digitalCustomers.find((c) => c.id === custId);
-      if (!cust) return;
-      cust.name = newName;
-      saveDigitalCustomersToStorage();
-      renderCustomerBookList();
-      renderDigitalTargetTable();
-      closeEditCustNameModal();
-      await pushDigitalCustomersToFirebase();
-      showToast('Nama pelanggan diperbarui');
-    }
-
-    async function deleteDigitalCustomer(custId) {
-      const cust = digitalCustomers.find((c) => c.id === custId);
-      if (!cust) return;
-      digitalCustomers = digitalCustomers.filter((c) => c.id !== custId);
-      saveDigitalCustomersToStorage();
-      renderCustomerBookList();
-      renderDigitalTargetTable();
-      await pushDigitalCustomersToFirebase();
-      showToast('Nomor dihapus dari buku pelanggan', '🗑️');
-    }
-
-    function selectSavedCustomerForCart(custId, explicitCartId = null) {
-      const cust = digitalCustomers.find((c) => c.id === custId);
-      if (!cust) return;
-
-      const hasDigitalInCart = cart.some((i) => i.category === 'Digital & PPOB');
-      if (!hasDigitalInCart) {
-        copyTextToClipboard(cust.number, `Nomor ${cust.name || cust.number} disalin! (Pilih produk Pulsa/PLN dulu untuk mengisi otomatis)`);
-        closeCustomerBookModal();
-        return;
-      }
-
-      const targetId = explicitCartId || activeDigitalCartIdForPicker;
-      let targetItem = null;
-      if (targetId) {
-        targetItem = cart.find((c) => c.cartId === targetId);
-      }
-      if (!targetItem) {
-        targetItem =
-          cart.find((c) => c.category === 'Digital & PPOB' && !c.note) ||
-          cart.find((c) => c.category === 'Digital & PPOB');
-      }
-
-      if (targetItem) {
-        targetItem.note = cust.number;
-        targetItem.targetName = cust.name || '';
-        renderCart();
-        closeCustomerBookModal();
-        showToast(`Terisi: ${cust.name ? cust.name + ' - ' : ''}${cust.number}`, '⚡');
-      }
-    }
-
-    function renderCustomerBookList() {
-      const container = document.getElementById('customer-book-list');
-      const query = (document.getElementById('customer-book-search')?.value || '').trim().toLowerCase();
-      const hasDigitalInCart = cart.some((i) => i.category === 'Digital & PPOB');
-
-      const filtered = digitalCustomers.filter((c) => {
-        if (!query) return true;
-        return (
-          (c.name || '').toLowerCase().includes(query) ||
-          (c.number || '').toLowerCase().includes(query) ||
-          (c.lastService || '').toLowerCase().includes(query)
-        );
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="p-8 text-center space-y-1">
-            <p class="text-sm font-semibold text-slate-600">Belum ada nomor tersimpan</p>
-            <p class="text-xs text-slate-400">Setiap transaksi pulsa / token PLN akan otomatis tersimpan di sini beserta urutannya.</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = filtered
-        .map((c, idx) => {
-          const displayName = c.name ? escapeHtml(c.name) : '<span class="italic text-slate-400 font-normal">Tanpa Nama (klik ✏️ untuk isi)</span>';
-          const actionBtn = hasDigitalInCart
-            ? `<button
-                type="button"
-                onclick="selectSavedCustomerForCart('${c.id}')"
-                class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-2xs transition"
-              >
-                Pilih
-              </button>`
-            : `<button
-                type="button"
-                onclick="copyTextToClipboard('${escapeHtml(c.number)}', 'Nomor disalin!')"
-                class="px-2.5 py-1.5 bg-slate-100 hover:bg-blue-50 text-blue-700 text-xs font-bold rounded-lg transition"
-              >
-                📋 Salin
-              </button>`;
-
-          return `
-            <div class="p-3.5 hover:bg-slate-50 transition flex items-center justify-between gap-2.5">
-              <div class="min-w-0 flex-1 space-y-0.5">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[10px] font-extrabold bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded">#${idx + 1}</span>
-                  <span class="text-sm font-extrabold text-slate-900 truncate">${displayName}</span>
-                  <button
-                    type="button"
-                    onclick="editDigitalCustomerName('${c.id}')"
-                    title="Edit nama pelanggan"
-                    class="text-xs text-slate-400 hover:text-blue-600 px-1"
-                  >
-                    ✏️
-                  </button>
-                  <span class="text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.2 rounded-full">
-                    ${c.count || 1}x isi
-                  </span>
-                </div>
-                <div class="text-xs sm:text-sm font-mono font-extrabold text-blue-700 tracking-wide">
-                  ${escapeHtml(c.number)}
-                </div>
-                <div class="text-[11px] text-slate-400">
-                  Terakhir: ${escapeHtml(c.lastService || '-')}
-                </div>
-              </div>
-
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${actionBtn}
-                <button
-                  type="button"
-                  onclick="deleteDigitalCustomer('${c.id}')"
-                  title="Hapus nomor"
-                  class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition text-xs"
-                >
-                  🗑️
-                </button>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    // ==================== NAVIGASI TAB ====================
-    function switchTab(tabName) {
-      const views = ['kasir', 'antrean', 'kasbon', 'kelola', 'riwayat', 'ai'];
-      views.forEach((v) => {
-        const viewEl = document.getElementById(`view-${v}`);
-        const btnEl = document.getElementById(`tab-btn-${v}`);
-        if (v === tabName) {
-          viewEl.classList.remove('hidden');
-          btnEl.classList.add('bg-white', 'text-blue-600', 'shadow-sm');
-          btnEl.classList.remove('text-slate-600');
-        } else {
-          viewEl.classList.add('hidden');
-          btnEl.classList.remove('bg-white', 'text-blue-600', 'shadow-sm');
-          btnEl.classList.add('text-slate-600');
-        }
-      });
-
-      updateMobileCartBar();
-      if (tabName === 'antrean') renderAntreanTab(true);
-      if (tabName === 'kasbon') renderKasbonTab();
-      if (tabName === 'kelola') renderManageProducts();
-      if (tabName === 'riwayat') renderHistory();
-      if (tabName === 'ai') renderAiTab();
-    }
-
-    // ==================== PENGATURAN TOKO, TELEGRAM & GEMINI CLOUD ====================
-    function applyStoreSettingsToUI() {
-      document.getElementById('header-store-name').textContent = storeSettings.name || 'TOKO BU NIS';
-      document.getElementById('header-store-tagline').textContent =
-        storeSettings.tagline || 'Sedia Kebutuhan Harian & Layanan Digital';
-    }
-
-    function openStoreSettingsModal() {
-      document.getElementById('setting-store-name').value = storeSettings.name;
-      document.getElementById('setting-store-tagline').value = storeSettings.tagline;
-      document.getElementById('setting-store-address').value = storeSettings.address;
-      document.getElementById('store-settings-modal').classList.remove('hidden');
-    }
-
-    function closeStoreSettingsModal() {
-      document.getElementById('store-settings-modal').classList.add('hidden');
-    }
-
-    function saveStoreSettings(e) {
-      e.preventDefault();
-      storeSettings.name = document.getElementById('setting-store-name').value.trim() || 'TOKO BU NIS';
-      storeSettings.tagline = document.getElementById('setting-store-tagline').value.trim();
-      storeSettings.address = document.getElementById('setting-store-address').value.trim();
-      saveSettingsToStorage();
-      applyStoreSettingsToUI();
-      closeStoreSettingsModal();
-      showToast('Info toko berhasil diperbarui');
-    }
-
-    async function loadCloudConfigs() {
-      try {
-        const res = await fetch(`${DB_URL}/config.json`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data && data.telegram) {
-          telegramConfig = {
-            autoStockAlert: true,
-            autoKasbonAlert: true,
-            ...telegramConfig,
-            ...data.telegram,
-          };
-          localStorage.setItem(STORAGE_KEYS.TELEGRAM, JSON.stringify(telegramConfig));
-        }
-        if (data && data.geminiKey) {
-          geminiApiKey = String(data.geminiKey).trim();
-          localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, geminiApiKey);
-          updateGeminiStatusUI();
-        }
-      } catch (e) {}
-    }
-
-    function updateGeminiStatusUI() {
-      const keyInput = document.getElementById('gemini-api-key-input');
-      const sub = document.getElementById('ai-status-subtitle');
-      if (keyInput && geminiApiKey) keyInput.value = geminiApiKey;
-      if (sub) {
-        if (geminiApiKey) {
-          sub.textContent = preferredGeminiModel
-            ? `Gemini AI Aktif (${preferredGeminiModel}) • Sinkron Cloud`
-            : 'Gemini AI Terpasang • Klik 🔑 API Key untuk tes koneksi';
-        } else {
-          sub.textContent = 'Mode Analisis Cepat Aktif (Isi API Key untuk obrolan AI bebas)';
-        }
-      }
-    }
-
-    function toggleApiKeyVisibility() {
-      const inp = document.getElementById('gemini-api-key-input');
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-    }
-
-    function openTelegramModal() {
-      document.getElementById('tg-token-input').value = telegramConfig.botToken || '';
-      document.getElementById('tg-chat-input').value = telegramConfig.chatId || '';
-      document.getElementById('tg-auto-stock').checked = telegramConfig.autoStockAlert !== false;
-      document.getElementById('tg-auto-kasbon').checked = telegramConfig.autoKasbonAlert !== false;
-      document.getElementById('telegram-modal').classList.remove('hidden');
-    }
-
-    function closeTelegramModal() {
-      document.getElementById('telegram-modal').classList.add('hidden');
-    }
-
-    async function saveTelegramConfig() {
-      telegramConfig.botToken = document.getElementById('tg-token-input').value.trim();
-      telegramConfig.chatId = document.getElementById('tg-chat-input').value.trim();
-      telegramConfig.autoStockAlert = document.getElementById('tg-auto-stock').checked;
-      telegramConfig.autoKasbonAlert = document.getElementById('tg-auto-kasbon').checked;
-      localStorage.setItem(STORAGE_KEYS.TELEGRAM, JSON.stringify(telegramConfig));
-      try {
-        await fetch(`${DB_URL}/config/telegram.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(telegramConfig),
-        });
-      } catch (e) {}
-      closeTelegramModal();
-      showToast('Pengaturan Notif & Pengingat Telegram tersimpan!');
-    }
-
-    async function sendTelegramHtmlMessage(htmlText) {
-      if (!telegramConfig.botToken || !telegramConfig.chatId) return false;
-      try {
-        const res = await fetch(`https://api.telegram.org/bot${telegramConfig.botToken}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: telegramConfig.chatId,
-            text: htmlText,
-            parse_mode: 'HTML',
-          }),
-        });
-        return res.ok;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function sendTelegramAlert(trx) {
-      if (!telegramConfig.botToken || !telegramConfig.chatId) return;
-      const itemsText = trx.items
-        .map((i) => {
-          const nameTag = i.targetName ? ` (${escapeTgHtml(i.targetName)})` : '';
-          return `• ${escapeTgHtml(i.name)} (${i.qty}x)${i.note ? ` → Tujuan: <b>${escapeTgHtml(i.note)}</b>${nameTag}` : ''}`;
-        })
-        .join('\n');
-
-      const buyerInfo = trx.customerName ? `\n👤 <b>Pembeli:</b> ${escapeTgHtml(trx.customerName)}` : '';
-      const msg =
-        `🔔 <b>PESANAN TOKEN/PULSA - TOKO BU NIS</b>\n\n` +
-        `📦 <b>Detail Pesanan:</b>\n${itemsText}${buyerInfo}\n\n` +
-        `💰 <b>Total:</b> ${formatRupiah(trx.total)} (${escapeTgHtml(trx.paymentMethod)})\n` +
-        `Segera buka tab <b>Antrean</b> di web kasir untuk mengirim kode Token/SN!`;
-
-      sendTelegramHtmlMessage(msg);
-    }
-
-    function checkAndSendLowStockTelegram(triggeredItems) {
-      if (telegramConfig.autoStockAlert === false) return;
-      if (!telegramConfig.botToken || !telegramConfig.chatId) return;
-      if (!triggeredItems || triggeredItems.length === 0) return;
-
-      let totalEstModal = 0;
-      const lines = triggeredItems.map((p) => {
-        const sisa = Number(p.stock) || 0;
-        const saranBeli = Math.max(5, 10 - sisa);
-        const estModal = saranBeli * (Number(p.costPrice) || 0);
-        totalEstModal += estModal;
-        const statusIcon = sisa === 0 ? '🚨 HABIS (0)' : `⚠️ Sisa ${sisa}`;
-        return `• <b>${escapeTgHtml(p.name)}</b>: ${statusIcon}\n  └ Saran AI: Kulak <b>${saranBeli} pcs</b> (Modal ±${formatRupiah(estModal)})`;
-      });
-
-      const msg =
-        `📦 <b>PERINGATAN STOK MENIPIS - ${escapeTgHtml(storeSettings.name)}</b>\n\n` +
-        `Barang berikut baru saja terjual dan stoknya sudah menipis:\n\n` +
-        `${lines.join('\n\n')}\n\n` +
-        `💰 <b>Perkiraan Total Modal Kulakan:</b> ${formatRupiah(totalEstModal)}\n` +
-        `<i>Jangan lupa dicatat saat belanja kulakan ya!</i>`;
-
-      sendTelegramHtmlMessage(msg);
-    }
-
-    function sendNewKasbonTelegram(trx) {
-      if (telegramConfig.autoKasbonAlert === false) return;
-      if (!telegramConfig.botToken || !telegramConfig.chatId) return;
-
-      const itemsList = (trx.items || [])
-        .map((i) => `• ${escapeTgHtml(i.name)} (${i.qty}x) = ${formatRupiah(i.subtotal)}`)
-        .join('\n');
-
-      const allUnpaid = history.filter((t) => t.paymentStatus === 'unpaid');
-      const totalAllUnpaid = allUnpaid.reduce((s, t) => s + Number(t.total || 0), 0);
-
-      const noteLine = trx.customerNote ? `\n📝 <b>Catatan:</b> ${escapeTgHtml(trx.customerNote)}` : '';
-      const msg =
-        `📒 <b>CATATAN KASBON BARU - ${escapeTgHtml(storeSettings.name)}</b>\n\n` +
-        `👤 <b>Nama Pembeli:</b> ${escapeTgHtml(trx.customerName)}\n` +
-        `💵 <b>Nominal Kasbon:</b> <b>${formatRupiah(trx.total)}</b>${noteLine}\n\n` +
-        `🛒 <b>Rincian Belanja:</b>\n${itemsList}\n\n` +
-        `📊 <b>Total Semua Kasbon Aktif Sekarang:</b> ${formatRupiah(totalAllUnpaid)} (${allUnpaid.length} transaksi belum lunas)`;
-
-      sendTelegramHtmlMessage(msg);
-    }
-
-    // ==================== SINKRONISASI PRODUK, HARGA, MODAL & STOK FIREBASE ====================
-    async function pushProductsToFirebase() {
-      lastProductPushTime = Date.now();
-      try {
-        await fetch(`${DB_URL}/products.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(products),
-        });
-      } catch (e) {}
-    }
-
-    async function syncProductsFromFirebase(isInitial = false) {
-      if (!isInitial && Date.now() - lastProductPushTime < 4000) return;
-      if (document.getElementById('edit-product-id')?.value) return;
-
-      try {
-        const res = await fetch(`${DB_URL}/products.json`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          const normalized = data.map((p) => ({
-            ...p,
-            costPrice: p.costPrice !== undefined ? Number(p.costPrice) : Math.round(Number(p.price) * 0.85),
-            trackStock: p.trackStock !== undefined ? p.trackStock : p.category !== 'Digital & PPOB',
-            stock: p.stock !== undefined ? Number(p.stock) : 10,
-          }));
-          if (JSON.stringify(normalized) !== JSON.stringify(products)) {
-            products = normalized;
-            saveProductsToStorage();
-            renderPosProducts();
-            renderManageProducts();
-          }
-        } else if (isInitial && products.length > 0) {
-          await pushProductsToFirebase();
-        }
-      } catch (e) {}
-    }
-
-    async function deductStockForItems(items) {
-      let changed = false;
-      const lowStockTriggered = [];
-
-      items.forEach((item) => {
-        const prod = products.find((p) => p.id === item.productId || p.name === item.name);
-        if (prod && prod.trackStock) {
-          prod.stock = Math.max(0, (Number(prod.stock) || 0) - (Number(item.qty) || 1));
-          changed = true;
-          if (prod.stock <= 5) {
-            lowStockTriggered.push({ ...prod });
-          }
-        }
-      });
-
-      if (changed) {
-        saveProductsToStorage();
-        renderPosProducts();
-        renderManageProducts();
-        await pushProductsToFirebase();
-      }
-      return lowStockTriggered;
-    }
-
-    // ==================== TAB 1: KATALOG PRODUK POS ====================
-    function renderCategoryPills() {
-      const container = document.getElementById('pos-category-pills');
-      container.innerHTML = CATEGORIES.map((cat) => {
-        const isActive = selectedCategory === cat;
-        const activeClass = isActive
-          ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
-        return `
-          <button
-            type="button"
-            onclick="selectCategory('${cat}')"
-            class="px-3.5 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition ${activeClass}"
-          >
-            ${escapeHtml(cat)}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectCategory(cat) {
-      selectedCategory = cat;
-      renderCategoryPills();
-      renderPosProducts();
-    }
-
-    function clearPosSearch() {
-      document.getElementById('pos-search-input').value = '';
-      renderPosProducts();
-    }
-
-    function renderPosProducts() {
-      const searchInput = document.getElementById('pos-search-input');
-      const clearBtn = document.getElementById('pos-search-clear');
-      const query = searchInput.value.trim().toLowerCase();
-
-      if (query.length > 0) clearBtn.classList.remove('hidden');
-      else clearBtn.classList.add('hidden');
-
-      const filtered = products.filter((item) => {
-        const matchesCat = selectedCategory === 'Semua' || item.category === selectedCategory;
-        const matchesQuery =
-          item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
-        return matchesCat && matchesQuery;
-      });
-
-      const grid = document.getElementById('pos-product-grid');
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
-            <p class="text-sm font-semibold text-slate-600">Barang tidak ditemukan</p>
-            <p class="text-xs text-slate-400 mt-1">Coba kata kunci lain atau klik tombol "+ Nominal Bebas" di atas.</p>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = filtered
-        .map((item) => {
-          const badgeStyle = getCategoryBadgeClass(item.category);
-          const isOut = item.trackStock && Number(item.stock) <= 0;
-          const isLow = item.trackStock && Number(item.stock) > 0 && Number(item.stock) <= 5;
-
-          let stockBadgeHtml = '';
-          if (item.trackStock) {
-            if (isOut) {
-              stockBadgeHtml = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Habis</span>`;
-            } else if (isLow) {
-              stockBadgeHtml = `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Sisa ${item.stock}</span>`;
-            } else {
-              stockBadgeHtml = `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">Stok ${item.stock}</span>`;
-            }
-          }
-
-          return `
-            <button
-              type="button"
-              onclick="addToCart('${item.id}')"
-              class="group text-left bg-white ${isOut ? 'opacity-60 border-rose-200' : 'hover:bg-blue-50/40 hover:border-blue-400 border-slate-200'} active:scale-[0.98] p-3.5 rounded-2xl border shadow-xs transition flex flex-col justify-between min-h-[118px]"
-            >
-              <div>
-                <div class="flex items-center justify-between gap-1 mb-2">
-                  <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-md border ${badgeStyle} truncate">
-                    ${escapeHtml(item.category)}
-                  </span>
-                  ${stockBadgeHtml}
-                </div>
-                <h3 class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-blue-700 leading-snug line-clamp-2">
-                  ${escapeHtml(item.name)}
-                </h3>
-              </div>
-              <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between">
-                <span class="text-sm font-extrabold text-slate-900">${formatRupiah(item.price)}</span>
-                <span class="w-6 h-6 rounded-lg ${isOut ? 'bg-rose-50 text-rose-400' : 'bg-slate-100 group-hover:bg-blue-600 group-hover:text-white text-slate-600'} flex items-center justify-center text-sm font-bold transition">
-                  +
-                </span>
-              </div>
-            </button>
-          `;
-        })
-        .join('');
-    }
-
-    // ==================== KERANJANG & TABEL KHUSUS TUJUAN DIGITAL ====================
-    function addToCart(productId) {
-      const prod = products.find((p) => p.id === productId);
-      if (!prod) return;
-
-      if (prod.trackStock) {
-        const inCartQty = cart
-          .filter((c) => c.productId === prod.id)
-          .reduce((s, c) => s + c.qty, 0);
-
-        if (Number(prod.stock) <= 0) {
-          showToast(`Stok ${prod.name} sedang habis! Tambah di tab Stok & Harga.`, '⚠️');
-          return;
-        }
-        if (inCartQty + 1 > Number(prod.stock)) {
-          showToast(`Stok ${prod.name} hanya tersisa ${prod.stock}!`, '⚠️');
-          return;
-        }
-      }
-
-      const isDigital = prod.category === 'Digital & PPOB';
-
-      if (!isDigital) {
-        const existing = cart.find((c) => c.productId === prod.id && !c.note);
-        if (existing) {
-          existing.qty += 1;
-          renderCart();
-          showToast(`${prod.name} (+1)`, '🛒');
-          return;
-        }
-      }
-
-      const newCartId = 'c-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6);
-      cart.push({
-        cartId: newCartId,
-        productId: prod.id,
-        name: prod.name,
-        category: prod.category,
-        costPrice: Number(prod.costPrice) || 0,
-        price: Number(prod.price) || 0,
-        qty: 1,
-        note: '',
-        targetName: '',
-        sn: '',
-      });
-
-      renderCart();
-      showToast(`${prod.name} masuk keranjang`, '🛒');
-
-      if (isDigital) {
-        setTimeout(() => {
-          const tableInput = document.getElementById(`digital-target-input-${newCartId}`);
-          if (tableInput) tableInput.focus();
-        }, 60);
-      }
-    }
-
-    function openCustomItemModal() {
-      document.getElementById('custom-item-name').value = '';
-      document.getElementById('custom-item-cost').value = '';
-      document.getElementById('custom-item-price').value = '';
-      document.getElementById('custom-item-qty').value = '1';
-      document.getElementById('custom-item-note').value = '';
-      document.getElementById('custom-item-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('custom-item-name').focus(), 50);
-    }
-
-    function closeCustomItemModal() {
-      document.getElementById('custom-item-modal').classList.add('hidden');
-    }
-
-    function submitCustomItem(e) {
-      e.preventDefault();
-      const name = document.getElementById('custom-item-name').value.trim();
-      const price = parseInt(document.getElementById('custom-item-price').value, 10) || 0;
-      const rawCost = document.getElementById('custom-item-cost').value;
-      const costPrice = rawCost === '' ? price : parseInt(rawCost, 10) || 0;
-      const qty = parseInt(document.getElementById('custom-item-qty').value, 10) || 1;
-      const note = document.getElementById('custom-item-note').value.trim();
-
-      if (!name || price <= 0) return;
-
-      cart.push({
-        cartId: 'c-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
-        productId: 'custom',
-        name,
-        category: 'Nominal Bebas',
-        costPrice,
-        price,
-        qty,
-        note,
-        targetName: '',
-        sn: '',
-      });
-
-      closeCustomItemModal();
-      renderCart();
-      showToast(`${name} ditambahkan`, '🛒');
-    }
-
-    function updateCartQty(cartId, delta) {
-      const idx = cart.findIndex((c) => c.cartId === cartId);
-      if (idx === -1) return;
-
-      if (delta > 0) {
-        const prod = products.find((p) => p.id === cart[idx].productId);
-        if (prod && prod.trackStock) {
-          const totalSame = cart
-            .filter((c) => c.productId === prod.id)
-            .reduce((s, c) => s + c.qty, 0);
-          if (totalSame + delta > Number(prod.stock)) {
-            showToast(`Stok ${prod.name} maksimal ${prod.stock}!`, '⚠️');
-            return;
-          }
-        }
-      }
-
-      cart[idx].qty += delta;
-      if (cart[idx].qty <= 0) cart.splice(idx, 1);
-      renderCart();
-    }
-
-    function removeCartItem(cartId) {
-      cart = cart.filter((c) => c.cartId !== cartId);
-      renderCart();
-    }
-
-    function updateCartPrice(cartId, newPriceVal) {
-      const item = cart.find((c) => c.cartId === cartId);
-      if (!item) return;
-      const parsed = parseInt(newPriceVal, 10);
-      item.price = isNaN(parsed) || parsed < 0 ? 0 : parsed;
-      updateCartTotalsOnly();
-    }
-
-    function updateCartTargetName(cartId, newName) {
-      const item = cart.find((c) => c.cartId === cartId);
-      if (!item) return;
-      item.targetName = newName;
-    }
-
-    function updateCartNote(cartId, newNote) {
-      const item = cart.find((c) => c.cartId === cartId);
-      if (!item) return;
-      item.note = newNote;
-
-      if (item.category === 'Digital & PPOB') {
-        const norm = normalizeTargetNumber(newNote);
-        if (norm.length >= 6) {
-          const matched = digitalCustomers.find((c) => normalizeTargetNumber(c.number) === norm);
-          if (matched && matched.name) {
-            item.targetName = matched.name;
-            const nameInput = document.getElementById(`digital-target-name-${cartId}`);
-            if (nameInput && document.activeElement !== nameInput) {
-              nameInput.value = matched.name;
-            }
-          }
-        }
-      }
-    }
-
-    function clearCart() {
-      cart = [];
-      document.getElementById('cash-received-input').value = '';
-      document.getElementById('kasbon-customer-name').value = '';
-      document.getElementById('kasbon-customer-note').value = '';
-      renderCart();
-    }
-
-    function getCartTotal() {
-      return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-    }
-
-    function getCartTotalCost() {
-      return cart.reduce((sum, item) => sum + (Number(item.costPrice) || 0) * item.qty, 0);
-    }
-
-    function getCartTotalQty() {
-      return cart.reduce((sum, item) => sum + item.qty, 0);
-    }
-
-    function renderDigitalTargetTable() {
-      const box = document.getElementById('digital-target-table-box');
-      const tbody = document.getElementById('digital-target-tbody');
-      const freqBox = document.getElementById('quick-frequent-customers-box');
-      const freqList = document.getElementById('quick-frequent-customers-list');
-      const digitalItems = cart.filter((item) => item.category === 'Digital & PPOB');
-
-      updateDigitalCustomerBadges();
-
-      if (digitalItems.length === 0) {
-        box.classList.add('hidden');
-        tbody.innerHTML = '';
-        return;
-      }
-
-      box.classList.remove('hidden');
-      tbody.innerHTML = digitalItems
-        .map((item) => {
-          return `
-            <tr class="bg-white">
-              <td class="py-2.5 px-2.5 text-xs font-bold text-slate-800 align-top w-1/3">
-                <div>${escapeHtml(item.name)}</div>
-                <button
-                  type="button"
-                  onclick="openCustomerBookModal('${item.cartId}')"
-                  class="mt-1.5 text-[10px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 transition"
-                >
-                  📖 Cari Nama
-                </button>
-              </td>
-              <td class="py-2 px-2.5 align-middle space-y-1.5">
-                <input
-                  type="text"
-                  id="digital-target-name-${item.cartId}"
-                  value="${escapeHtml(item.targetName || '')}"
-                  oninput="updateCartTargetName('${item.cartId}', this.value)"
-                  placeholder="Nama Pembeli (opsional, mis: Bu RT)"
-                  class="w-full px-2.5 py-1.5 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white placeholder:font-normal placeholder:text-slate-400"
-                />
-                <input
-                  type="text"
-                  id="digital-target-input-${item.cartId}"
-                  value="${escapeHtml(item.note)}"
-                  oninput="updateCartNote('${item.cartId}', this.value)"
-                  placeholder="Wajib: No. Meter PLN / No. HP..."
-                  class="w-full px-2.5 py-2 text-sm font-extrabold tracking-wide text-blue-900 bg-blue-50/60 border-2 border-blue-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white placeholder:font-normal placeholder:text-xs placeholder:text-slate-400"
-                />
-              </td>
-            </tr>
-          `;
-        })
-        .join('');
-
-      if (digitalCustomers.length > 0) {
-        freqBox.classList.remove('hidden');
-        freqList.innerHTML = digitalCustomers
-          .slice(0, 6)
-          .map((c) => {
-            const label = c.name ? `${c.name} (${c.number})` : c.number;
-            return `
-              <button
-                type="button"
-                onclick="selectSavedCustomerForCart('${c.id}')"
-                class="px-2.5 py-1 rounded-full bg-white hover:bg-blue-600 text-blue-800 hover:text-white border border-blue-300 text-[11px] font-bold whitespace-nowrap shadow-2xs transition flex items-center gap-1"
-              >
-                <span>${escapeHtml(label)}</span>
-                <span class="opacity-70 text-[9px]">(${c.count || 1}x)</span>
-              </button>
-            `;
-          })
-          .join('');
-      } else {
-        freqBox.classList.add('hidden');
-      }
-    }
-
-    function renderCart() {
-      const container = document.getElementById('cart-items-container');
-      const clearBtn = document.getElementById('btn-clear-cart');
-      const badgeCount = document.getElementById('cart-badge-count');
-
-      badgeCount.textContent = getCartTotalQty();
-      renderDigitalTargetTable();
-
-      if (cart.length === 0) {
-        clearBtn.classList.add('hidden');
-        container.innerHTML = `
-          <div class="py-10 text-center space-y-2">
-            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl">
-              🧾
-            </div>
-            <p class="text-sm font-semibold text-slate-600">Keranjang masih kosong</p>
-            <p class="text-xs text-slate-400 max-w-[230px] mx-auto">
-              Klik barang atau layanan digital di sebelah kiri untuk mulai transaksi.
-            </p>
-          </div>
-        `;
-      } else {
-        clearBtn.classList.remove('hidden');
-        container.innerHTML = cart
-          .map((item) => {
-            const isDigital = item.category === 'Digital & PPOB';
-            const noteInputHtml = isDigital
-              ? `<div class="text-[11px] text-blue-700 font-semibold">↑ Isi Nama & No. Meter/HP pada tabel biru di atas</div>`
-              : `
-                <input
-                  type="text"
-                  value="${escapeHtml(item.note)}"
-                  oninput="updateCartNote('${item.cartId}', this.value)"
-                  placeholder="Catatan tambahan (opsional)..."
-                  class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white placeholder:text-slate-400"
-                />
-              `;
-
-            return `
-              <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="min-w-0 flex-1">
-                    <h4 class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">${escapeHtml(item.name)}</h4>
-                    <span class="text-[11px] text-slate-400">${escapeHtml(item.category)}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onclick="removeCartItem('${item.cartId}')"
-                    class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition"
-                    title="Hapus item"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
-                    <span class="text-xs font-semibold text-slate-400">Rp</span>
-                    <input
-                      type="number"
-                      min="0"
-                      step="1"
-                      value="${item.price}"
-                      oninput="updateCartPrice('${item.cartId}', this.value)"
-                      class="w-20 text-xs sm:text-sm font-bold text-slate-800 bg-transparent focus:outline-none"
-                    />
-                  </div>
-
-                  <div class="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onclick="updateCartQty('${item.cartId}', -1)"
-                      class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm flex items-center justify-center transition"
-                    >
-                      −
-                    </button>
-                    <span class="w-7 text-center text-xs sm:text-sm font-bold text-slate-900">${item.qty}</span>
-                    <button
-                      type="button"
-                      onclick="updateCartQty('${item.cartId}', 1)"
-                      class="w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center transition"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-
-                <div>${noteInputHtml}</div>
-              </div>
-            `;
-          })
-          .join('');
-      }
-
-      updateCartTotalsOnly();
-      updateCheckoutButtons();
-      updateMobileCartBar();
-    }
-
-    function updateCheckoutButtons() {
-      const container = document.getElementById('checkout-buttons-container');
-      const hasDigital = cart.some((item) => item.category === 'Digital & PPOB');
-
-      if (hasDigital) {
-        container.innerHTML = `
-          <button
-            type="button"
-            onclick="processCheckout('remote')"
-            class="w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2"
-          >
-            <span>📲 Kirim ke HP Dimas (Minta Token/SN)</span>
-          </button>
-          <button
-            type="button"
-            onclick="processCheckout('direct')"
-            class="w-full py-2.5 px-4 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs rounded-xl transition flex items-center justify-center gap-1.5"
-          >
-            <span>🖨️ Langsung Cetak / Simpan Struk</span>
-          </button>
-        `;
-      } else {
-        const label = paymentMethod === 'Kasbon' ? '📒 Simpan Catatan Kasbon' : 'Proses & Cetak Resi';
-        const btnColor = paymentMethod === 'Kasbon'
-          ? 'bg-amber-600 hover:bg-amber-700'
-          : 'bg-blue-600 hover:bg-blue-700';
-
-        container.innerHTML = `
-          <button
-            type="button"
-            onclick="processCheckout('direct')"
-            class="w-full py-3.5 px-4 ${btnColor} active:scale-[0.99] text-white font-bold text-sm sm:text-base rounded-xl shadow-sm transition flex items-center justify-center gap-2"
-          >
-            <span>${label}</span>
-          </button>
-        `;
-      }
-    }
-
-    function updateCartTotalsOnly() {
-      const total = getCartTotal();
-      document.getElementById('cart-total-amount').textContent = formatRupiah(total);
-      document.getElementById('mobile-cart-total').textContent = formatRupiah(total);
-      document.getElementById('mobile-cart-qty').textContent = getCartTotalQty();
-      updateChangeDisplay();
-    }
-
-    function updateMobileCartBar() {
-      const bar = document.getElementById('mobile-floating-cart');
-      const kasirVisible = !document.getElementById('view-kasir').classList.contains('hidden');
-      if (kasirVisible && cart.length > 0) bar.classList.remove('hidden');
-      else bar.classList.add('hidden');
-    }
-
-    function scrollToCart() {
-      const cartEl = document.getElementById('pos-cart-section');
-      if (cartEl) cartEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    // ==================== PEMBAYARAN (TUNAI / QRIS / KASBON) ====================
-    function setPaymentMethod(method) {
-      paymentMethod = method;
-      const btnTunai = document.getElementById('pay-method-tunai');
-      const btnQris = document.getElementById('pay-method-qris');
-      const btnKasbon = document.getElementById('pay-method-kasbon');
-
-      const boxTunai = document.getElementById('tunai-payment-box');
-      const boxQris = document.getElementById('qris-payment-box');
-      const boxKasbon = document.getElementById('kasbon-payment-box');
-
-      const baseInactive =
-        'py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
-
-      btnTunai.className = baseInactive;
-      btnQris.className = baseInactive;
-      btnKasbon.className = baseInactive;
-
-      boxTunai.classList.add('hidden');
-      boxQris.classList.add('hidden');
-      boxKasbon.classList.add('hidden');
-
-      if (method === 'Tunai') {
-        btnTunai.className =
-          'py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-blue-600 text-white border-blue-600 shadow-sm';
-        boxTunai.classList.remove('hidden');
-      } else if (method === 'QRIS') {
-        btnQris.className =
-          'py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-blue-600 text-white border-blue-600 shadow-sm';
-        boxQris.classList.remove('hidden');
-      } else if (method === 'Kasbon') {
-        btnKasbon.className =
-          'py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-amber-600 text-white border-amber-600 shadow-sm';
-        boxKasbon.classList.remove('hidden');
-        const digitalName = cart.find((i) => i.targetName && i.targetName.trim())?.targetName || '';
-        const kasbonInput = document.getElementById('kasbon-customer-name');
-        if (!kasbonInput.value && digitalName) kasbonInput.value = digitalName;
-        setTimeout(() => kasbonInput.focus(), 50);
-      }
-
-      updateCheckoutButtons();
-    }
-
-    function setCashAmount(amount) {
-      document.getElementById('cash-received-input').value = amount;
-      updateChangeDisplay();
-    }
-
-    function setExactCash() {
-      const total = getCartTotal();
-      document.getElementById('cash-received-input').value = total > 0 ? total : '';
-      updateChangeDisplay();
-    }
-
-    function updateChangeDisplay() {
-      const total = getCartTotal();
-      const rawVal = document.getElementById('cash-received-input').value;
-      const paid = parseInt(rawVal, 10) || 0;
-      const labelEl = document.getElementById('change-label');
-      const amountEl = document.getElementById('change-amount');
-
-      if (total === 0 || rawVal === '') {
-        labelEl.textContent = 'Kembalian';
-        amountEl.textContent = 'Rp 0';
-        amountEl.className = 'text-base font-extrabold text-slate-400';
-        return;
-      }
-
-      const diff = paid - total;
-      if (diff < 0) {
-        labelEl.textContent = 'Uang Kurang';
-        amountEl.textContent = formatRupiah(Math.abs(diff));
-        amountEl.className = 'text-base font-extrabold text-rose-600';
-      } else {
-        labelEl.textContent = 'Kembalian';
-        amountEl.textContent = formatRupiah(diff);
-        amountEl.className = 'text-base font-extrabold text-emerald-600';
-      }
-    }
-
-    // ==================== PROSES TRANSAKSI, FIREBASE & PENGINGAT TELEGRAM ====================
-    function generateReceiptNumber() {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      const rand = String(Math.floor(100 + Math.random() * 900));
-      return `BN-${yyyy}${mm}${dd}-${rand}`;
-    }
-
-    function formatDateTimeID(isoString) {
-      const d = new Date(isoString);
-      const tgl = d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
-      const jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      return `${tgl} ${jam} WIB`;
-    }
-
-    async function processCheckout(mode) {
-      if (cart.length === 0) {
-        showToast('Keranjang belanja masih kosong!', '⚠️');
-        return;
-      }
-
-      if (mode === 'remote') {
-        const missingDigital = cart.find(
-          (i) => i.category === 'Digital & PPOB' && (!i.note || !i.note.trim())
-        );
-        if (missingDigital) {
-          showToast('Isi dulu No. Meter PLN / No. HP pada tabel biru di atas!', '⚠️');
-          const el = document.getElementById(`digital-target-input-${missingDigital.cartId}`);
-          if (el) el.focus();
-          return;
-        }
-      }
-
-      let customerName = '';
-      let customerNote = '';
-      if (paymentMethod === 'Kasbon') {
-        customerName = document.getElementById('kasbon-customer-name').value.trim();
-        customerNote = document.getElementById('kasbon-customer-note').value.trim();
-        if (!customerName) {
-          showToast('Wajib isi Nama Pembeli yang kasbon!', '⚠️');
-          document.getElementById('kasbon-customer-name').focus();
-          return;
-        }
-      } else {
-        const digitalNames = cart
-          .filter((i) => i.category === 'Digital & PPOB' && i.targetName && i.targetName.trim())
-          .map((i) => i.targetName.trim());
-        if (digitalNames.length > 0) {
-          customerName = [...new Set(digitalNames)].join(', ');
-        }
-      }
-
-      const total = getCartTotal();
-      const totalCost = getCartTotalCost();
-      const netProfit = total - totalCost;
-      let cashPaid = total;
-      let change = 0;
-
-      if (paymentMethod === 'Tunai') {
-        const rawCash = document.getElementById('cash-received-input').value;
-        if (rawCash === '') {
-          cashPaid = total;
-          change = 0;
-        } else {
-          cashPaid = parseInt(rawCash, 10) || 0;
-          if (cashPaid < total) {
-            showToast(`Uang tunai kurang ${formatRupiah(total - cashPaid)}!`, '⚠️');
-            document.getElementById('cash-received-input').focus();
-            return;
-          }
-          change = cashPaid - total;
-        }
-      } else if (paymentMethod === 'Kasbon') {
-        cashPaid = 0;
-        change = 0;
-      }
-
-      const receiptNo = generateReceiptNumber();
-      const hasDigital = cart.some((i) => i.category === 'Digital & PPOB');
-      const digitalTargets = cart
-        .filter((i) => i.category === 'Digital & PPOB' && i.note)
-        .map((i) => i.note.trim())
-        .join(', ');
-
-      const soldItems = cart.map((item) => ({
-        productId: item.productId,
-        name: item.name,
-        category: item.category,
-        costPrice: Number(item.costPrice) || 0,
-        price: item.price,
-        qty: item.qty,
-        subtotal: item.price * item.qty,
-        note: item.note ? item.note.trim() : '',
-        targetName: item.targetName ? item.targetName.trim() : '',
-        sn: '',
-      }));
-
-      const transaction = {
-        id: receiptNo,
-        timestamp: new Date().toISOString(),
-        items: soldItems,
-        hasDigital,
-        targetNumber: digitalTargets,
-        sn: '',
-        total,
-        totalCost,
-        netProfit,
-        paymentMethod,
-        paymentStatus: paymentMethod === 'Kasbon' ? 'unpaid' : 'paid',
-        customerName,
-        customerNote,
-        cashPaid,
-        change,
-        status: mode === 'remote' ? 'pending' : 'completed',
-      };
-
-      await recordDigitalCustomersFromItems(soldItems, customerName);
-
-      const lowStockTriggered = await deductStockForItems(soldItems);
-      checkAndSendLowStockTelegram(lowStockTriggered);
-
-      if (mode === 'remote') {
-        try {
-          const res = await fetch(`${DB_URL}/orders.json`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(transaction),
-          });
-          const data = await res.json();
-          const fbKey = data.name;
-          transaction.fbKey = fbKey;
-          remoteOrdersMap[fbKey] = transaction;
-
-          clearCart();
-          setPaymentMethod('Tunai');
-          sendTelegramAlert(transaction);
-          openWaitingModal(fbKey, transaction);
-          renderAntreanTab(true);
-        } catch (err) {
-          showToast('Gagal terhubung ke internet/database!', '⚠️');
-        }
-      } else {
-        try {
-          const res = await fetch(`${DB_URL}/orders.json`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(transaction),
-          });
-          const data = await res.json();
-          if (data && data.name) transaction.fbKey = data.name;
-        } catch (e) {}
-
-        history.unshift(transaction);
-        saveHistoryToStorage();
-
-        if (transaction.paymentMethod === 'Kasbon') {
-          sendNewKasbonTelegram(transaction);
-        }
-
-        clearCart();
-        setPaymentMethod('Tunai');
-        openReceiptModal(transaction);
-        renderHistory();
-        renderKasbonTab();
-      }
-    }
-
-    function openWaitingModal(fbKey, trx) {
-      activeWaitingOrderId = fbKey;
-      const prodNames = trx.items.map((i) => `${i.name} (${i.qty}x)`).join(', ');
-      document.getElementById('wait-prod-name').textContent = prodNames;
-      document.getElementById('wait-target').textContent = trx.customerName
-        ? `${trx.targetNumber} (${trx.customerName})`
-        : trx.targetNumber || '-';
-      document.getElementById('wait-total').textContent = formatRupiah(trx.total);
-      document.getElementById('waiting-modal').classList.remove('hidden');
-    }
-
-    function closeWaitingModal() {
-      activeWaitingOrderId = null;
-      document.getElementById('waiting-modal').classList.add('hidden');
-    }
-
-    function manualFillFromWaiting() {
-      if (!activeWaitingOrderId) return;
-      document.getElementById('manual-token-input').value = '';
-      document.getElementById('manual-token-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('manual-token-input').focus(), 50);
-    }
-
-    function closeManualTokenModal() {
-      document.getElementById('manual-token-modal').classList.add('hidden');
-    }
-
-    async function submitManualTokenForm(e) {
-      e.preventDefault();
-      if (!activeWaitingOrderId) return;
-      const sn = document.getElementById('manual-token-input').value.trim();
-      if (!sn) return;
-      closeManualTokenModal();
-      await completeOrderWithToken(activeWaitingOrderId, sn);
-    }
-
-    // ==================== SINKRONISASI GABUNGAN FIREBASE ====================
-    async function syncAllFromFirebase() {
-      await syncProductsFromFirebase(false);
-      await syncDigitalCustomersFromFirebase(false);
-
-      try {
-        const res = await fetch(`${DB_URL}/orders.json`);
-        if (!res.ok) throw new Error('Offline');
-        const data = (await res.json()) || {};
-
-        document.getElementById('conn-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
-        document.getElementById('conn-text').textContent = 'Live';
-
-        remoteOrdersMap = {};
-        Object.keys(data).forEach((key) => {
-          const ord = { fbKey: key, ...data[key] };
-          if (deletedOrderIds.has(key) || (ord.id && deletedOrderIds.has(ord.id))) {
-            return;
-          }
-          remoteOrdersMap[key] = ord;
-        });
-
-        if (activeWaitingOrderId && remoteOrdersMap[activeWaitingOrderId]) {
-          const watched = remoteOrdersMap[activeWaitingOrderId];
-          if (watched.status === 'completed') {
-            const finishedTrx = { ...watched };
-            closeWaitingModal();
-            playBeep();
-
-            if (!history.some((h) => h.id === finishedTrx.id)) {
-              history.unshift(finishedTrx);
-              saveHistoryToStorage();
-              if (finishedTrx.paymentMethod === 'Kasbon') {
-                sendNewKasbonTelegram(finishedTrx);
-              }
-            }
-
-            openReceiptModal(finishedTrx);
-            renderHistory();
-            renderKasbonTab();
-          }
-        }
-
-        let historyUpdated = false;
-        Object.values(remoteOrdersMap).forEach((ord) => {
-          if (ord.status === 'completed' && ord.id && !deletedOrderIds.has(ord.id) && !deletedOrderIds.has(ord.fbKey)) {
-            const idx = history.findIndex((h) => h.id === ord.id || h.fbKey === ord.fbKey);
-            if (idx === -1) {
-              history.unshift(ord);
-              historyUpdated = true;
-            } else if (
-              (ord.sn && !history[idx].sn) ||
-              (!history[idx].fbKey && ord.fbKey) ||
-              (ord.paymentStatus && ord.paymentStatus !== history[idx].paymentStatus)
-            ) {
-              history[idx] = { ...history[idx], ...ord };
-              historyUpdated = true;
-            }
-          }
-        });
-
-        if (historyUpdated) {
-          history.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-          saveHistoryToStorage();
-          renderHistory();
-          renderKasbonTab();
-        }
-
-        renderAntreanTab(false);
-      } catch (e) {
-        document.getElementById('conn-dot').className = 'w-2 h-2 rounded-full bg-rose-500';
-        document.getElementById('conn-text').textContent = 'Offline';
-      }
-    }
-
-    // ==================== ANTI-RESET KEYBOARD DI ANTREAN TOKEN ====================
-    function handleSnDraftInput(fbKey, val) {
-      snDrafts[fbKey] = val;
-    }
-
-    function renderAntreanTab(forceRebuild = false) {
-      const allRemote = Object.values(remoteOrdersMap).sort(
-        (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
-      );
-      const pending = allRemote.filter((o) => o.status === 'pending');
-      const completedDigital = allRemote
-        .filter((o) => o.status === 'completed' && o.hasDigital)
-        .slice(0, 9);
-
-      const badge = document.getElementById('pending-badge');
-      const pill = document.getElementById('antrean-pending-pill');
-      pill.textContent = `${pending.length} Menunggu`;
-
-      if (pending.length > 0) {
-        badge.classList.remove('hidden');
-        badge.textContent = pending.length;
-        if (pending.length > lastPendingCount) playBeep();
-      } else {
-        badge.classList.add('hidden');
-      }
-      lastPendingCount = pending.length;
-
-      const currentSignature = pending.map((o) => `${o.fbKey}:${o.status}`).join('|');
-      const activeEl = document.activeElement;
-      const isTypingSn = activeEl && activeEl.id && activeEl.id.startsWith('sn-input-');
-
-      if (forceRebuild || currentSignature !== lastPendingSignature) {
-        const focusedId = isTypingSn ? activeEl.id : null;
-        const selStart = isTypingSn ? activeEl.selectionStart : null;
-        const selEnd = isTypingSn ? activeEl.selectionEnd : null;
-
-        lastPendingSignature = currentSignature;
-        const pendingGrid = document.getElementById('pending-queue-grid');
-
-        if (pending.length === 0) {
-          pendingGrid.innerHTML = `
-            <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
-              <p class="text-sm font-semibold text-slate-600">Belum ada antrean token dari toko</p>
-              <p class="text-xs text-slate-400 mt-1">Pesanan token atau pulsa yang dikirim dari kasir toko akan langsung muncul di sini.</p>
-            </div>
-          `;
-        } else {
-          pendingGrid.innerHTML = pending
-            .map((o) => {
-              const summary = (o.items || []).map((i) => `${i.name} (${i.qty}x)`).join(', ');
-              const savedDraft = snDrafts[o.fbKey] || '';
-              return `
-                <div class="bg-white rounded-2xl border-2 border-amber-300 shadow-sm p-4 space-y-3">
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">⏳ Menunggu Token</span>
-                    <span class="text-slate-400 font-medium">${formatDateTimeID(o.timestamp)}</span>
-                  </div>
-
-                  <div>
-                    <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(summary)}</h4>
-                    <p class="text-xs text-slate-500 mt-0.5">Total: <strong>${formatRupiah(o.total)}</strong> (${escapeHtml(o.paymentMethod)}${o.customerName ? ` - ${escapeHtml(o.customerName)}` : ''})</p>
-                  </div>
-
-                  <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <p class="text-[10px] font-semibold text-slate-400 uppercase">No. Meter / HP Tujuan</p>
-                      <p class="text-sm font-extrabold text-blue-700 truncate">${escapeHtml(o.targetNumber)}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onclick="copyTextToClipboard('${escapeHtml(o.targetNumber)}', 'Nomor tujuan disalin!')"
-                      class="px-2.5 py-1.5 bg-white hover:bg-blue-50 text-blue-600 border border-slate-200 rounded-lg text-xs font-bold shrink-0 transition"
-                    >
-                      📋 Salin
-                    </button>
-                  </div>
-
-                  <div class="space-y-2 pt-1">
-                    <input
-                      type="text"
-                      id="sn-input-${o.fbKey}"
-                      value="${escapeHtml(savedDraft)}"
-                      oninput="handleSnDraftInput('${o.fbKey}', this.value)"
-                      placeholder="Tempel 20 digit Kode Token / SN..."
-                      class="w-full px-3 py-2.5 text-xs sm:text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
-                    />
-                    <button
-                      type="button"
-                      onclick="submitTokenFromCampus('${o.fbKey}')"
-                      class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition"
-                    >
-                      🚀 Kirim ke Struk Toko
-                    </button>
-                  </div>
-                </div>
-              `;
-            })
-            .join('');
-
-          if (focusedId) {
-            const restoredEl = document.getElementById(focusedId);
-            if (restoredEl) {
-              restoredEl.focus();
-              if (selStart !== null && selEnd !== null) {
-                try {
-                  restoredEl.setSelectionRange(selStart, selEnd);
-                } catch (e) {}
-              }
-            }
-          }
-        }
-      }
-
-      const completedGrid = document.getElementById('completed-queue-grid');
-      if (completedDigital.length === 0) {
-        completedGrid.innerHTML = `<p class="col-span-full text-xs text-slate-400">Belum ada riwayat digital selesai.</p>`;
-      } else {
-        completedGrid.innerHTML = completedDigital
-          .map((o) => {
-            const summary = (o.items || []).map((i) => i.name).join(', ');
-            return `
-              <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">✅ Terkirim</span>
-                  <span class="text-slate-400">${formatDateTimeID(o.timestamp)}</span>
-                </div>
-                <div class="text-sm font-bold text-slate-800">${escapeHtml(summary)}</div>
-                <div class="text-xs text-slate-500">Tujuan: <strong class="text-slate-800">${escapeHtml(o.targetNumber)}</strong>${o.customerName ? ` (${escapeHtml(o.customerName)})` : ''}</div>
-                <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 font-mono text-xs font-bold text-slate-900 break-all">
-                  SN: ${escapeHtml(formatTokenBlocks(o.sn))}
-                </div>
-              </div>
-            `;
-          })
-          .join('');
-      }
-    }
-
-    async function submitTokenFromCampus(fbKey) {
-      const input = document.getElementById(`sn-input-${fbKey}`);
-      const sn = (input ? input.value : snDrafts[fbKey] || '').trim();
-      if (!sn) {
-        showToast('Tempel dulu kode Token / SN sebelum mengirim!', '⚠️');
-        if (input) input.focus();
-        return;
-      }
-      await completeOrderWithToken(fbKey, sn);
-      delete snDrafts[fbKey];
-      showToast('Token berhasil dikirim ke layar struk toko!', '🚀');
-    }
-
-    async function completeOrderWithToken(fbKey, sn) {
-      const order = remoteOrdersMap[fbKey];
-      const updatedItems = order
-        ? order.items.map((it) => (it.category === 'Digital & PPOB' ? { ...it, sn } : it))
-        : [];
-
-      await fetch(`${DB_URL}/orders/${fbKey}.json`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          status: 'completed',
-          sn,
-          items: updatedItems,
-          completedAt: new Date().toISOString(),
-        }),
-      });
-      await syncAllFromFirebase();
-    }
-
-    // ==================== TAB 3: CATATAN KASBON ====================
-    function renderKasbonTab() {
-      const kasbonList = history.filter((t) => t.paymentMethod === 'Kasbon');
-      const unpaidList = kasbonList.filter((t) => t.paymentStatus !== 'paid');
-      const paidList = kasbonList.filter((t) => t.paymentStatus === 'paid');
-
-      const unpaidTotal = unpaidList.reduce((s, t) => s + Number(t.total || 0), 0);
-      const paidTotal = paidList.reduce((s, t) => s + Number(t.total || 0), 0);
-
-      document.getElementById('stat-kasbon-unpaid-total').textContent = formatRupiah(unpaidTotal);
-      document.getElementById('stat-kasbon-unpaid-count').textContent = `${unpaidList.length} pelanggan belum bayar`;
-      document.getElementById('stat-kasbon-paid-total').textContent = formatRupiah(paidTotal);
-      document.getElementById('stat-kasbon-paid-count').textContent = `${paidList.length} transaksi kasbon lunas`;
-
-      const badge = document.getElementById('kasbon-badge');
-      if (unpaidList.length > 0) {
-        badge.classList.remove('hidden');
-        badge.textContent = unpaidList.length;
-      } else {
-        badge.classList.add('hidden');
-      }
-
-      const query = (document.getElementById('kasbon-search-input')?.value || '').trim().toLowerCase();
-      const sorted = [...unpaidList, ...paidList].filter((t) => {
-        if (!query) return true;
-        return (
-          (t.customerName || '').toLowerCase().includes(query) ||
-          (t.id || '').toLowerCase().includes(query) ||
-          (t.items || []).some((i) => i.name.toLowerCase().includes(query))
-        );
-      });
-
-      const container = document.getElementById('kasbon-list-container');
-      if (sorted.length === 0) {
-        container.innerHTML = `
-          <div class="p-10 text-center space-y-1">
-            <p class="text-sm font-semibold text-slate-600">Belum ada catatan kasbon</p>
-            <p class="text-xs text-slate-400">Jika ada pembeli yang bayar belakangan, pilih metode pembayaran <strong>📒 Kasbon</strong> di menu Kasir.</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = sorted
-        .map((trx) => {
-          const isPaid = trx.paymentStatus === 'paid';
-          const itemSummary = (trx.items || []).map((i) => `${i.name} (${i.qty}x)`).join(', ');
-          const statusBadge = isPaid
-            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">✅ LUNAS</span>`
-            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 border border-amber-300">⏳ BELUM LUNAS</span>`;
-
-          return `
-            <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${isPaid ? 'bg-slate-50/50 opacity-80' : 'bg-white'}">
-              <div class="space-y-1 min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-sm font-extrabold text-slate-900">👤 ${escapeHtml(trx.customerName || 'Pelanggan')}</span>
-                  ${statusBadge}
-                  <span class="text-[11px] text-slate-400">• ${formatDateTimeID(trx.timestamp)}</span>
-                </div>
-                <p class="text-xs sm:text-sm text-slate-600">${escapeHtml(itemSummary)}</p>
-                ${trx.customerNote ? `<p class="text-[11px] text-slate-400">Catatan: ${escapeHtml(trx.customerNote)}</p>` : ''}
-              </div>
-
-              <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
-                <span class="text-base font-extrabold ${isPaid ? 'text-emerald-700' : 'text-amber-700'}">${formatRupiah(trx.total)}</span>
-                ${
-                  !isPaid
-                    ? `<button
-                        type="button"
-                        onclick="markKasbonPaid('${trx.id}')"
-                        class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition"
-                      >
-                        ✅ Lunasi
-                      </button>`
-                    : ''
-                }
-                <button
-                  type="button"
-                  onclick="reprintTransaction('${trx.id}')"
-                  class="px-3 py-2 text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition"
-                >
-                  🧾 Struk
-                </button>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    function markKasbonPaid(trxId) {
-      const trx = history.find((t) => t.id === trxId);
-      if (!trx) return;
-
-      openConfirmModal(
-        'Pelunasan Kasbon',
-        `Tandai kasbon atas nama "${trx.customerName}" sebesar ${formatRupiah(trx.total)} sudah LUNAS?`,
-        async () => {
-          trx.paymentStatus = 'paid';
-          trx.paidAt = new Date().toISOString();
-          saveHistoryToStorage();
-          renderKasbonTab();
-          renderHistory();
-
-          const fbKey =
-            trx.fbKey ||
-            Object.keys(remoteOrdersMap).find((k) => remoteOrdersMap[k].id === trxId);
-
-          if (fbKey) {
-            if (remoteOrdersMap[fbKey]) {
-              remoteOrdersMap[fbKey].paymentStatus = 'paid';
-              remoteOrdersMap[fbKey].paidAt = trx.paidAt;
-            }
-            fetch(`${DB_URL}/orders/${fbKey}.json`, {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ paymentStatus: 'paid', paidAt: trx.paidAt }),
-            }).catch(() => {});
-          }
-
-          if (telegramConfig.autoKasbonAlert !== false && telegramConfig.botToken && telegramConfig.chatId) {
-            sendTelegramHtmlMessage(
-              `✅ <b>KASBON DILUNASI - ${escapeTgHtml(storeSettings.name)}</b>\n\n` +
-              `👤 <b>Pelanggan:</b> ${escapeTgHtml(trx.customerName)}\n` +
-              `💵 <b>Jumlah Lunas:</b> ${formatRupiah(trx.total)}`
-            );
-          }
-
-          showToast(`Kasbon ${trx.customerName} ditandai LUNAS!`, '✅');
-        }
-      );
-    }
-
-    // ==================== PREVIEW STRUK TAJAM (ANTI-BURIK), CETAK & KIRIM WHATSAPP ====================
-    function setReceiptPrintFont(mode, save = true) {
-      receiptPrintFont = mode === 'extrabold' ? 'extrabold' : 'standard';
-      if (save) {
-        localStorage.setItem(STORAGE_KEYS.PRINT_FONT, receiptPrintFont);
-      }
-
-      const printArea = document.getElementById('print-area');
-      const btnStd = document.getElementById('btn-font-standard');
-      const btnExtra = document.getElementById('btn-font-extrabold');
-
-      if (receiptPrintFont === 'extrabold') {
-        if (printArea) printArea.classList.add('extra-bold-print');
-        if (btnExtra) btnExtra.className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold transition bg-white text-blue-600 shadow-2xs';
-        if (btnStd) btnStd.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold transition text-slate-600 hover:text-slate-900';
-      } else {
-        if (printArea) printArea.classList.remove('extra-bold-print');
-        if (btnStd) btnStd.className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold transition bg-white text-blue-600 shadow-2xs';
-        if (btnExtra) btnExtra.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold transition text-slate-600 hover:text-slate-900';
-      }
-    }
-
-    function openReceiptModal(trx) {
-      activeReceiptData = trx;
-      const printArea = document.getElementById('print-area');
-
-      const itemsHtml = trx.items
-        .map((item) => {
-          const targetHtml = item.note
-            ? `<div class="text-xs font-extrabold text-black mt-0.5 break-all">Tujuan: ${escapeHtml(item.note)}${item.targetName ? ` (${escapeHtml(item.targetName)})` : ''}</div>`
-            : '';
-          const itemSn = item.sn || (item.category === 'Digital & PPOB' ? trx.sn : '');
-          const snHtml = itemSn
-            ? `<div class="mt-1.5 p-2 border-2 border-black text-center font-extrabold text-xs text-black break-all">TOKEN/SN:<br/>${escapeHtml(formatTokenBlocks(itemSn))}</div>`
-            : '';
-
-          return `
-            <div class="mb-2.5 text-black">
-              <div class="font-extrabold leading-snug text-black">${escapeHtml(item.name)}</div>
-              <div class="flex justify-between font-bold text-black">
-                <span>${item.qty} x ${Number(item.price).toLocaleString('id-ID')}</span>
-                <span class="font-extrabold">${Number(item.subtotal).toLocaleString('id-ID')}</span>
-              </div>
-              ${targetHtml}
-              ${snHtml}
-            </div>
-          `;
-        })
-        .join('');
-
-      let paymentDetailsHtml = '';
-      if (trx.paymentMethod === 'Tunai') {
-        paymentDetailsHtml = `
-          <div class="flex justify-between font-bold text-black">
-            <span>BAYAR (TUNAI)</span>
-            <span>${formatRupiah(trx.cashPaid)}</span>
-          </div>
-          <div class="flex justify-between font-extrabold text-black">
-            <span>KEMBALI</span>
-            <span>${formatRupiah(trx.change)}</span>
-          </div>
-        `;
-      } else if (trx.paymentMethod === 'QRIS') {
-        paymentDetailsHtml = `
-          <div class="flex justify-between font-extrabold text-black">
-            <span>METODE BAYAR</span>
-            <span>QRIS (LUNAS)</span>
-          </div>
-        `;
-      } else if (trx.paymentMethod === 'Kasbon') {
-        const statusLabel = trx.paymentStatus === 'paid' ? 'KASBON (LUNAS)' : 'KASBON (BELUM LUNAS)';
-        paymentDetailsHtml = `
-          <div class="flex justify-between font-extrabold text-black">
-            <span>STATUS</span>
-            <span>${statusLabel}</span>
-          </div>
-          <div class="flex justify-between font-bold text-black">
-            <span>ATAS NAMA</span>
-            <span class="font-extrabold">${escapeHtml(trx.customerName || '-')}</span>
-          </div>
-        `;
-      }
-
-      printArea.innerHTML = `
-        <div class="text-center mb-2.5 text-black">
-          <div class="text-base font-extrabold tracking-wide uppercase text-black">${escapeHtml(storeSettings.name)}</div>
-          ${storeSettings.tagline ? `<div class="text-[11px] font-bold text-black">${escapeHtml(storeSettings.tagline)}</div>` : ''}
-          ${storeSettings.address ? `<div class="text-[11px] font-bold text-black">${escapeHtml(storeSettings.address)}</div>` : ''}
-        </div>
-
-        <div class="border-t-2 border-dashed border-black my-2"></div>
-
-        <div class="text-[11px] font-bold space-y-0.5 text-black">
-          <div>No : ${escapeHtml(trx.id)}</div>
-          <div>Tgl: ${formatDateTimeID(trx.timestamp)}</div>
-          ${trx.customerName ? `<div>Plg: ${escapeHtml(trx.customerName)}</div>` : ''}
-        </div>
-
-        <div class="border-t-2 border-dashed border-black my-2"></div>
-
-        <div class="py-0.5 text-black">
-          ${itemsHtml}
-        </div>
-
-        <div class="border-t-2 border-dashed border-black my-2"></div>
-
-        <div class="space-y-1 text-black">
-          <div class="flex justify-between text-sm font-extrabold text-black">
-            <span>TOTAL</span>
-            <span>${formatRupiah(trx.total)}</span>
-          </div>
-          ${paymentDetailsHtml}
-        </div>
-
-        <div class="border-t-2 border-dashed border-black my-2.5"></div>
-
-        <div class="text-center text-[11px] font-bold space-y-0.5 text-black">
-          <div class="font-extrabold">Terima Kasih Telah Berbelanja!</div>
-          <div>Simpan struk ini sebagai bukti pembayaran yang sah.</div>
-        </div>
-      `;
-
-      setReceiptPrintFont(receiptPrintFont, false);
-      document.getElementById('receipt-modal').classList.remove('hidden');
-    }
-
-    function closeReceiptModal() {
-      document.getElementById('receipt-modal').classList.add('hidden');
-      const notice = document.getElementById('receipt-iframe-notice');
-      if (notice) notice.classList.add('hidden');
-    }
-
+// ... existing code ... -->
     function triggerPrintReceipt() {
       const isInIframe = window.self !== window.top;
       if (isInIframe) {
         const notice = document.getElementById('receipt-iframe-notice');
         if (notice) notice.classList.remove('hidden');
-        showToast('Print diblokir di mode Preview. Upload ke GitHub / buka di Chrome!', 'ℹ️');
+        showToast('Print diblokir di mode Preview. Buka langsung di Chrome HP!', 'ℹ️');
       }
       try {
         window.print();
       } catch (e) {
-        showToast('Gunakan tombol Simpan Gambar atau buka lewat GitHub Pages', '⚠️');
+        showToast('Gunakan tombol Print Bluetooth atau App Printer HP', '⚠️');
       }
     }
 
-    // Export Struk ke Gambar PNG 384px (Pas Kertas Thermal 58mm, 100% Hitam Pekat)
-    function downloadReceiptAsPng() {
+    // ==================== CETAK LANGSUNG KE PRINTER THERMAL BLUETOOTH (58MM ESC/POS) ====================
+    function sanitizeEscPosText(str) {
+      return String(str || '')
+        .replace(/[—–]/g, '-')
+        .replace(/•/g, '*')
+        .replace(/[^\x20-\x7E\n]/g, '');
+    }
+
+    function buildEscPosBytes(trx) {
+      const LINE_WIDTH = 32; // Standar kertas thermal 58mm
+      const divider = '-'.repeat(LINE_WIDTH) + '\n';
+
+      const padPair = (left, right) => {
+        const l = sanitizeEscPosText(left);
+        const r = sanitizeEscPosText(right);
+        const spaces = Math.max(1, LINE_WIDTH - l.length - r.length);
+        return l + ' '.repeat(spaces) + r + '\n';
+      };
+
+      const wrapEscLines = (text, maxW = LINE_WIDTH) => {
+        const clean = sanitizeEscPosText(text);
+        const words = clean.split(' ');
+        const lines = [];
+        let cur = '';
+        words.forEach((w) => {
+          const test = cur ? `${cur} ${w}` : w;
+          if (test.length <= maxW) {
+            cur = test;
+          } else {
+            if (cur) lines.push(cur);
+            cur = w.length > maxW ? w.slice(0, maxW) : w;
+          }
+        });
+        if (cur) lines.push(cur);
+        return lines.join('\n') + '\n';
+      };
+
+      const chunks = [];
+      const pushBytes = (arr) => chunks.push(new Uint8Array(arr));
+      const pushText = (txt) => {
+        const clean = sanitizeEscPosText(txt);
+        const arr = [];
+        for (let i = 0; i < clean.length; i++) {
+          arr.push(clean.charCodeAt(i));
+        }
+        chunks.push(new Uint8Array(arr));
+      };
+
+      // Init printer (ESC @)
+      pushBytes([0x1b, 0x40]);
+
+      // Header Toko: Rata Tengah + Tebal + Tinggi Ganda
+      pushBytes([0x1b, 0x61, 0x01]); // Center
+      pushBytes([0x1b, 0x45, 0x01]); // Bold ON
+      pushBytes([0x1d, 0x21, 0x01]); // Double height
+      pushText((storeSettings.name || 'TOKO BU NIS').toUpperCase() + '\n');
+      pushBytes([0x1d, 0x21, 0x00]); // Normal size
+      pushBytes([0x1b, 0x45, 0x00]); // Bold OFF
+
+      if (storeSettings.tagline) pushText(wrapEscLines(storeSettings.tagline));
+      if (storeSettings.address) pushText(wrapEscLines(storeSettings.address));
+
+      // Info Transaksi: Rata Kiri
+      pushBytes([0x1b, 0x61, 0x00]); // Left
+      pushText(divider);
+      pushText(`No : ${trx.id}\n`);
+      pushText(`Tgl: ${formatDateTimeID(trx.timestamp)}\n`);
+      if (trx.customerName) pushText(wrapEscLines(`Plg: ${trx.customerName}`));
+      pushText(divider);
+
+      // Daftar Item
+      (trx.items || []).forEach((item) => {
+        pushBytes([0x1b, 0x45, 0x01]); // Bold ON
+        pushText(wrapEscLines(item.name));
+        pushBytes([0x1b, 0x45, 0x00]); // Bold OFF
+        pushText(
+          padPair(
+            `${item.qty} x ${Number(item.price).toLocaleString('id-ID')}`,
+            Number(item.subtotal).toLocaleString('id-ID')
+          )
+        );
+        if (item.note) {
+          pushText(wrapEscLines(`Tujuan: ${item.note}${item.targetName ? ` (${item.targetName})` : ''}`));
+        }
+        const itemSn = item.sn || (item.category === 'Digital & PPOB' ? trx.sn : '');
+        if (itemSn) {
+          pushBytes([0x1b, 0x61, 0x01]); // Center
+          pushBytes([0x1b, 0x45, 0x01]); // Bold ON
+          pushText('*** TOKEN / SN ***\n');
+          pushText(wrapEscLines(formatTokenBlocks(itemSn)));
+          pushBytes([0x1b, 0x45, 0x00]);
+          pushBytes([0x1b, 0x61, 0x00]); // Back to Left
+        }
+      });
+
+      pushText(divider);
+
+      // Total & Pembayaran
+      pushBytes([0x1b, 0x45, 0x01]); // Bold ON
+      pushText(padPair('TOTAL', formatRupiah(trx.total)));
+      pushBytes([0x1b, 0x45, 0x00]);
+
+      if (trx.paymentMethod === 'Tunai') {
+        pushText(padPair('BAYAR (TUNAI)', formatRupiah(trx.cashPaid)));
+        pushText(padPair('KEMBALI', formatRupiah(trx.change)));
+      } else if (trx.paymentMethod === 'QRIS') {
+        pushText(padPair('METODE BAYAR', 'QRIS (LUNAS)'));
+      } else if (trx.paymentMethod === 'Kasbon') {
+        pushText(padPair('STATUS', trx.paymentStatus === 'paid' ? 'KASBON (LUNAS)' : 'KASBON (BELUM LUNAS)'));
+      }
+
+      pushText(divider);
+
+      // Footer
+      pushBytes([0x1b, 0x61, 0x01]); // Center
+      pushBytes([0x1b, 0x45, 0x01]);
+      pushText('Terima Kasih Telah Berbelanja!\n');
+      pushBytes([0x1b, 0x45, 0x00]);
+      pushText('Simpan struk sbg bukti sah.\n\n\n\n');
+
+      // Gabungkan semua Uint8Array
+      const totalLen = chunks.reduce((acc, c) => acc + c.length, 0);
+      const merged = new Uint8Array(totalLen);
+      let offset = 0;
+      chunks.forEach((c) => {
+        merged.set(c, offset);
+        offset += c.length;
+      });
+      return merged;
+    }
+
+    async function printReceiptViaWebBluetooth() {
       if (!activeReceiptData) return;
-      const trx = activeReceiptData;
+
+      if (!navigator.bluetooth) {
+        showToast('Browser ini belum mendukung Web Bluetooth. Gunakan tombol ⚡ Print RawBT atau 📤 App Printer HP!', '⚠️');
+        return;
+      }
+
+      const btn = document.getElementById('btn-bt-print');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳ Mencari Printer...</span>';
+      }
+
+      try {
+        // Daftar UUID layanan Bluetooth Thermal Printer yang umum (WOYA, RPP02N, MPT-II, Eppos, Panda, dll)
+        const thermalServices = [
+          '000018f0-0000-1000-8000-00805f9b34fb',
+          'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+          '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+          '0000ff00-0000-1000-8000-00805f9b34fb',
+          '0000ffe0-0000-1000-8000-00805f9b34fb',
+          '0000ae30-0000-1000-8000-00805f9b34fb',
+        ];
+
+        let characteristic = cachedBtCharacteristic;
+        if (!characteristic || !cachedBtDevice || !cachedBtDevice.gatt.connected) {
+          const device = await navigator.bluetooth.requestDevice({
+            acceptAllDevices: true,
+            optionalServices: thermalServices,
+          });
+          cachedBtDevice = device;
+          const server = await device.gatt.connect();
+          const services = await server.getPrimaryServices();
+
+          for (const service of services) {
+            const chars = await service.getCharacteristics();
+            for (const c of chars) {
+              if (c.properties.write || c.properties.writeWithoutResponse) {
+                characteristic = c;
+                break;
+              }
+            }
+            if (characteristic) break;
+          }
+          cachedBtCharacteristic = characteristic;
+        }
+
+        if (!characteristic) {
+          throw new Error('Karakteristik tulis printer tidak ditemukan. Coba gunakan tombol ⚡ Print RawBT.');
+        }
+
+        const escPosBytes = buildEscPosBytes(activeReceiptData);
+        const CHUNK_SIZE = 60; // Kirim bertahap agar buffer printer murah tidak kepenuhan
+        for (let i = 0; i < escPosBytes.length; i += CHUNK_SIZE) {
+          const slice = escPosBytes.slice(i, i + CHUNK_SIZE);
+          if (characteristic.properties.writeWithoutResponse) {
+            await characteristic.writeValueWithoutResponse(slice);
+          } else {
+            await characteristic.writeValue(slice);
+          }
+          await new Promise((r) => setTimeout(r, 25));
+        }
+
+        showToast('Struk berhasil dicetak ke Printer Bluetooth!', '🖨️');
+      } catch (err) {
+        cachedBtCharacteristic = null;
+        if (err && err.name === 'NotFoundError') {
+          showToast('Pemilihan printer Bluetooth dibatalkan', 'ℹ️');
+        } else {
+          showToast('Printer pakai Bluetooth Classic? Gunakan tombol ⚡ Print RawBT atau 📤 App Printer HP!', '⚠️');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
+    }
+
+    function printReceiptViaRawBT() {
+      if (!activeReceiptData) return;
+      const bytes = buildEscPosBytes(activeReceiptData);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      const base64 = btoa(binary);
+      showToast('Membuka aplikasi RawBT untuk mencetak...', '⚡');
+      window.location.href = 'rawbt:base64,' + base64;
+    }
+
+    // Export Struk ke Gambar PNG 384px (Pas Kertas Thermal 58mm, 100% Hitam Pekat)
+    function generateReceiptPngCanvas(trx) {
       const width = 384; // Lebar standar head printer thermal 58mm (203 DPI)
       const padX = 14;
       const maxTextWidth = width - padX * 2;
@@ -3748,15 +1903,40 @@
         }
       });
 
-      const link = document.createElement('a');
-      link.download = `Struk-${trx.id}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showToast(`Gambar Struk-${trx.id}.png berhasil diunduh!`, '🖼️');
+      return canvas;
     }
 
-    function triggerPrintReceipt() {
-      window.print();
+    function shareOrDownloadReceiptPng(useShareSheet = false) {
+      if (!activeReceiptData) return;
+      const trx = activeReceiptData;
+      const canvas = generateReceiptPngCanvas(trx);
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const fileName = `Struk-${trx.id}.png`;
+        const file = new File([blob], fileName, { type: 'image/png' });
+
+        if (useShareSheet && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: `Struk ${trx.id} - ${storeSettings.name}`,
+            });
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+          }
+        }
+
+        // Fallback download PNG jika Share Sheet tidak tersedia
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = url;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        showToast(`Gambar ${fileName} siap dicetak dari galeri/app printer!`, '🖼️');
+      }, 'image/png');
     }
 
     function buildPlainReceiptText(trx) {
